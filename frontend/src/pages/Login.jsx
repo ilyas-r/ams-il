@@ -1,12 +1,28 @@
 export default function Login() {
   return (
     <div className="w3-container w3-padding-64">
-      <div className="w3-card w3-padding" style={{ maxWidth: 400, margin: 'auto' }}>
-        <h2>Connexion</h2>
-        <input className="w3-input w3-border w3-margin-bottom" type="email" placeholder="Email" />
-        <input className="w3-input w3-border w3-margin-bottom" type="password" placeholder="Mot de passe" />
-        <button className="w3-button w3-blue w3-block">Se connecter</button>
+      
+      <div className="card-dark w3-padding-32 login-card">
+        
+        <div className="w3-container w3-center">
+          <h2>CONNEXION</h2>
+          <p className="login-subtitle">Entrez vos identifiants pour continuer</p>
+        </div>
+        
+        <div className="w3-container">
+          <label>Email ou Pseudo</label>
+          <input className="w3-input w3-margin-bottom" type="text" placeholder="identifiant" />
+          
+          <label>Mot de passe</label>
+          <input className="w3-input w3-margin-bottom" type="password" placeholder="••••••••" />
+          
+          <button className="w3-button w3-block w3-round w3-margin-top btn-blaze">
+            se connecter
+          </button>
+        </div>
+
       </div>
+
     </div>
   );
 }
