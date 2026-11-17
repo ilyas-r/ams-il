@@ -15,6 +15,7 @@ export default function Header() {
         <div className="w3-hide-small header-nav-desktop">
           <Link to="/" className="w3-button w3-hover-none nav-link">Accueil</Link>
           <Link to="/login" className="w3-button w3-hover-none nav-link">S'identifier</Link>
+          <Link to="/inscription" className="w3-button w3-hover-none nav-link">S'inscrire</Link>
           <Link to="/video" className="w3-button w3-hover-none nav-link">video</Link>
         </div>
 
