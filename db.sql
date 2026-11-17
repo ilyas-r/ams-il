@@ -1,0 +1,58 @@
+CREATE TABLE compte (
+    id_compte INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    username VARCHAR(16) NOT NULL,
+    pseudo VARCHAR(16) NOT NULL,
+    password_hash TEXT NOT NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE salon (
+    id_salon INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    id_compte INT NOT NULL,
+    status SMALLINT NOT NULL DEFAULT 1 CHECK (status IN (0, 1)),
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    CONSTRAINT fk_salon_compte
+        FOREIGN KEY (id_compte) REFERENCES compte(id_compte)
+        ON DELETE CASCADE
+);
+
+CREATE TABLE video (
+    id_video INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    id_salon INT NOT NULL,
+    url TEXT NOT NULL,
+    rang INT NOT NULL CHECK (rang >= 1),
+    CONSTRAINT fk_video_salon
+        FOREIGN KEY (id_salon) REFERENCES salon(id_salon)
+        ON DELETE CASCADE,
+    CONSTRAINT uq_video_salon_rang
+        UNIQUE (id_salon, rang) DEFERRABLE INITIALLY DEFERRED
+);
+
+CREATE TABLE message (
+    id_message INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    id_salon INT NOT NULL,
+    id_compte INT NULL,
+    contenu TEXT NOT NULL,
+    sent_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    CONSTRAINT fk_message_salon
+        FOREIGN KEY (id_salon) REFERENCES salon(id_salon)
+        ON DELETE CASCADE,
+    CONSTRAINT fk_message_compte
+        FOREIGN KEY (id_compte) REFERENCES compte(id_compte)
+        ON DELETE SET NULL
+);
+
+CREATE TABLE historique (
+    id_historique INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    id_compte INT NOT NULL,
+    id_video INT NULL,
+    video_url TEXT NOT NULL,
+    watched_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    CONSTRAINT fk_historique_compte
+        FOREIGN KEY (id_compte) REFERENCES compte(id_compte)
+        ON DELETE CASCADE,
+    CONSTRAINT fk_historique_video
+        FOREIGN KEY (id_video) REFERENCES video(id_video)
+        ON DELETE SET NULL
+);
