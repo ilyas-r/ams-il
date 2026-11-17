@@ -1,4 +1,4 @@
-export default function Home() {
+export default function Video() {
   return (
     <div className="w3-container w3-padding-64">
       
@@ -49,12 +49,20 @@ export default function Home() {
                   <h2>REJOINDRE</h2>
                   <p className="card-subtitle">Vous avez un code d'invitation ?</p>
                   
+                  
+                  {/* #TODO le champs pseudo doit tre visible que si la personne */}
+                  {/*n'est pas connecté */}
+                  <div className="w3-margin-top w3-margin-bottom">
+                    <label>Entrez un pseudo</label>
+                    <input className="w3-input w3-margin-bottom" type="text" placeholder="Entrez votre pseudo" />
+                  </div>
+
                   <div className="w3-margin-top w3-margin-bottom">
                     <label>Code du salon</label>
                     <input className="w3-input w3-margin-bottom" type="text" placeholder="Entrez le code ici..." />
                   </div>
 
-                  <button className="w3-button w3-round w3-block btn-blaze w3-margin-bottom">
+                  <button className="w3-button w3-round w3-block btn-blaze w3-margin-bottom" action>
                     rejoindre
                   </button>
                 </div>
