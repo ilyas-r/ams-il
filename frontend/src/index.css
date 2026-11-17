@@ -196,3 +196,17 @@ label {
   color: var(--text-muted);
   margin-bottom: 24px;
 }
+
+/* CHATBOX */
+.jw-chatbox {
+  margin-bottom: 10px;
+}
+.jw-chatbox-text {
+  margin: 5px;
+  word-break: break-word; 
+}
+
+/* VIDEO */
+.jw-video {
+  background-color: rgba(0, 0, 0, 0.3);
+}
