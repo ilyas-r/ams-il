@@ -1,6 +1,6 @@
 CREATE TABLE compte (
     id_compte INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    username VARCHAR(16) NOT NULL,
+    username VARCHAR(16) NOT NULL UNIQUE,
     pseudo VARCHAR(16) NOT NULL,
     password_hash TEXT NOT NULL,
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
@@ -10,6 +10,8 @@ CREATE TABLE compte (
 CREATE TABLE salon (
     id_salon INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     id_compte INT NOT NULL,
+    nom VARCHAR(60) NOT NULL,
+    code VARCHAR(8) NOT NULL UNIQUE,
     status SMALLINT NOT NULL DEFAULT 1 CHECK (status IN (0, 1)),
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     CONSTRAINT fk_salon_compte
@@ -42,6 +44,8 @@ CREATE TABLE message (
         FOREIGN KEY (id_compte) REFERENCES compte(id_compte)
         ON DELETE SET NULL
 );
+
+CREATE INDEX idx_message_salon_date ON message (id_salon, sent_at DESC);
 
 CREATE TABLE historique (
     id_historique INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
