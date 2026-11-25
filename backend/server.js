@@ -1,9 +1,27 @@
+<<<<<<< HEAD
 import 'dotenv/config';
 import express from 'express';
 import { pool, testerConnexion } from './db.js';
+=======
+import http from 'node:http';
+import express from 'express';
+import { Server } from 'socket.io';
+import { initVideoSync } from './sockets/videoSync.js';
+>>>>>>> origin/mohamed
 
 const app = express();
 const PORT = Number(process.env.PORT) || 3000;
+const CORS_ORIGIN = process.env.CORS_ORIGIN || 'http://localhost:5173';
+
+const serveur = http.createServer(app);
+const io = new Server(serveur, {
+  cors: {
+    origin: CORS_ORIGIN,
+    methods: ['GET', 'POST'],
+  },
+});
+
+initVideoSync(io);
 
 // Permet de lire le JSON envoyé dans le corps des requêtes.
 app.use(express.json());
@@ -32,7 +50,11 @@ app.use((err, req, res, next) => {
   res.status(500).json({ erreur: 'Erreur interne du serveur.' });
 });
 
+<<<<<<< HEAD
 const serveur = app.listen(PORT, async () => {
+=======
+serveur.listen(PORT, () => {
+>>>>>>> origin/mohamed
   console.log(`Serveur démarré sur http://localhost:${PORT}`);
 
   try {
