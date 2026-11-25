@@ -15,7 +15,7 @@ export default function Login() {
           
           <label>Mot de passe</label>
           <input className="w3-input w3-margin-bottom" type="password" placeholder="••••••••" />
-          
+
           <button className="w3-button w3-block w3-round w3-margin-top btn-blaze">
             se connecter
           </button>

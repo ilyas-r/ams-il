@@ -23,7 +23,10 @@ export default function Inscription() {
                 
                 <label>Mot de passe</label>
                 <input className="w3-input w3-margin-bottom" type="password" id="password" name="password" placeholder="••••••••" minLength={8} maxLength={32} required/>
-                
+                           
+                <label>Confirmation du mot de passe</label>
+                <input className="w3-input w3-margin-bottom" type="password" placeholder="••••••••" />
+
                 <button className="w3-button w3-block w3-round w3-margin-top btn-blaze">
                     s'inscrire
                 </button>
