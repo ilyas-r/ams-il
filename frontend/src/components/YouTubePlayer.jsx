@@ -135,6 +135,53 @@ export default function YouTubePlayer({ socket, etatVideo }) {
     }
   }, [etatVideo]);
 
+  // Raccourcis clavier : Espace (pause/reprise), Flèche gauche (-5s), Flèche droite (+5s)
+  useEffect(() => {
+    function gererTouche(event) {
+      // On ignore les raccourcis si l'utilisateur écrit dans le chat
+      const balise = event.target.tagName;
+      if (balise === 'INPUT' || balise === 'TEXTAREA' || balise === 'SELECT') return;
+
+      const lecteur = lecteurRef.current;
+      if (!lecteur || !lecteurPretRef.current || !videoActuelleRef.current) return;
+
+      if (event.code === 'Space') {
+        event.preventDefault();
+        const tempsActuel = lecteur.getCurrentTime();
+        bloquerEnvoiTemporairement();
+
+        if (lecteur.getPlayerState() === window.YT.PlayerState.PLAYING) {
+          lecteur.pauseVideo();
+          socket.emit('video:pause', { currentTime: tempsActuel });
+        } else {
+          lecteur.playVideo();
+          socket.emit('video:play', { currentTime: tempsActuel });
+        }
+      } else if (event.code === 'ArrowRight') {
+        event.preventDefault();
+        const duree = lecteur.getDuration();
+        let nouveauTemps = lecteur.getCurrentTime() + 5;
+        if (duree > 0 && nouveauTemps > duree) {
+          nouveauTemps = duree;
+        }
+
+        bloquerEnvoiTemporairement();
+        lecteur.seekTo(nouveauTemps, true);
+        socket.emit('video:seek', { currentTime: nouveauTemps });
+      } else if (event.code === 'ArrowLeft') {
+        event.preventDefault();
+        const nouveauTemps = Math.max(0, lecteur.getCurrentTime() - 5);
+
+        bloquerEnvoiTemporairement();
+        lecteur.seekTo(nouveauTemps, true);
+        socket.emit('video:seek', { currentTime: nouveauTemps });
+      }
+    }
+
+    window.addEventListener('keydown', gererTouche);
+    return () => window.removeEventListener('keydown', gererTouche);
+  }, [socket]);
+
   const aUneVideo = Boolean(etatVideo && etatVideo.videoId);
 
   return (
