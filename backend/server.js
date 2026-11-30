@@ -17,7 +17,7 @@ const io = new Server(serveur, {
 
 initVideoSync(io);
 
-// Permet de lire le JSON envoyé dans le corps des requêtes.
+// Permet de lire le JSON envoy dans le corps des requêtes.
 app.use(express.json());
 
 // Route de test pour vérifier que le serveur répond.
@@ -37,5 +37,5 @@ app.use((err, req, res, next) => {
 });
 
 serveur.listen(PORT, () => {
-  console.log(`Serveur démarré sur http://localhost:${PORT}`);
+  console.log(`Serveur démrré sur http://localhost:${PORT}`);
 });
