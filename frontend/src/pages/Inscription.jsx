@@ -19,6 +19,11 @@ export default function Inscription() {
             const username = e.target.username.value;
             const pseudo = e.target.pseudo.value;
             const password = e.target.password.value;
+            const confirmation = e.target.confirmation.value;
+            if (password !== confirmation) {
+              alert("Les mots de passe ne correspondent pas.");
+            return; 
+            }
 
             const response = await fetch('http://localhost:3000/api/inscription', {  /* Voir fetch() pour envoyer les données vers le back */
                 method: 'POST',
@@ -29,11 +34,7 @@ export default function Inscription() {
             });
 
             const data = await response.json();
-            const confirmation = e.target.confirmation.value;
-            if (password !== confirmation) {
-              alert("Les mots de passe ne correspondent pas.");
-            return; 
-            }
+            
             if (!response.ok) {
                 alert(data.erreur);
             } else {
@@ -47,10 +48,10 @@ export default function Inscription() {
                 <input className="w3-input w3-margin-bottom" type="text" id="pseudo" name="pseudo" placeholder="Pseudo" required />
                 
                 <label>Mot de passe</label>
-                <input className="w3-input w3-margin-bottom" type="password" id="password" name="confirmation" placeholder="••••••••" minLength={8} maxLength={32} required/>
+                <input className="w3-input w3-margin-bottom" type="password" id="password" name="password" placeholder="••••••••" minLength={8} maxLength={32} required/>
                            
                 <label>Confirmation du mot de passe</label>
-                <input className="w3-input w3-margin-bottom" type="password" id="password" name="confirmation" placeholder="••••••••" minLength={8} maxLength={32} required/>
+                <input className="w3-input w3-margin-bottom" type="password" id="confirmation" name="confirmation" placeholder="••••••••" minLength={8} maxLength={32} required/>
 
                 <button
                   type="submit"

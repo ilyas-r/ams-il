@@ -5,10 +5,18 @@ import http from 'node:http';
 import { Server } from 'socket.io';
 import { initVideoSync } from './sockets/videoSync.js';
 import bcrypt from 'bcryptjs';
+import cors from 'cors';
 
 const app = express();
+
 const PORT = Number(process.env.PORT) || 3000;
 const CORS_ORIGIN = process.env.CORS_ORIGIN || 'http://localhost:5173';
+
+app.use(cors({
+  origin: CORS_ORIGIN
+}));
+
+app.use(express.json());
 
 const serveur = http.createServer(app);
 const io = new Server(serveur, {
@@ -20,7 +28,7 @@ const io = new Server(serveur, {
 
 initVideoSync(io);
 
-// Permet de lire le JSON envoyé dans le corps des requêtes.
+// Permet de lire le JSON envoy dans le corps des requêtes.
 app.use(express.json());
 
 // Route de test (état du serveur et état de la base de données).
@@ -102,9 +110,9 @@ serveur.listen(PORT, async () => {
 
   try {
     const version = await testerConnexion();
-    console.log(`[db] Connecté : ${version.split(' ').slice(0, 2).join(' ')}`);
+    console.log('[db] Connexion PostgreSQL réussie');
   } catch (err) {
-    console.error(`[db] Connexion impossible : ${err.message}`);
+    console.error('[db] Connexion impossible :', err.message);
   }
 });
 
