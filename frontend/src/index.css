@@ -291,3 +291,9 @@ label {
   background-color: rgba(0, 0, 0, 0.6);
   pointer-events: none;
 }
+
+.jw-shortcuts-hint {
+  color: var(--text-muted);
+  font-size: 13px;
+  margin-bottom: 0;
+}

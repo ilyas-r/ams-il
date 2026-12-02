@@ -20,7 +20,7 @@ const io = new Server(serveur, {
 
 initVideoSync(io);
 
-// Permet de lire le JSON envoyé dans le corps des requêtes.
+// Permet de lire le JSON envoy dans le corps des requêtes.
 app.use(express.json());
 
 // Route de test (état du serveur et état de la base de données).
@@ -96,6 +96,7 @@ app.use((err, req, res, next) => {
   console.error(err);
   res.status(500).json({ erreur: 'Erreur interne du serveur.' });
 });
+
 
 serveur.listen(PORT, async () => {
   console.log(`Serveur démarré sur http://localhost:${PORT}`);
