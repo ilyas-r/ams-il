@@ -1,5 +1,4 @@
 import { Link } from 'react-router-dom';
-import Login from './Login';
 
 export default function Inscription() {
   return (
@@ -14,7 +13,33 @@ export default function Inscription() {
         </div>
         
         <div className="w3-container">
-            <form methode="POST">       {/* Voir fetch() pour envoyer les données vers le back */}
+            <form onSubmit={async (e) => {
+            e.preventDefault();
+
+            const username = e.target.username.value;
+            const pseudo = e.target.pseudo.value;
+            const password = e.target.password.value;
+
+            const response = await fetch('http://localhost:3000/api/inscription', {  /* Voir fetch() pour envoyer les données vers le back */
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ username, pseudo, password })
+            });
+
+            const data = await response.json();
+            const confirmation = e.target.confirmation.value;
+            if (password !== confirmation) {
+              alert("Les mots de passe ne correspondent pas.");
+            return; 
+            }
+            if (!response.ok) {
+                alert(data.erreur);
+            } else {
+                alert(data.message);
+            }
+        }}>      
                 <label>Nom d’utilisateur (unique)</label>
                 <input className="w3-input w3-margin-bottom" type="text" id="username" name="username" placeholder="Nom d'utilisateur" required />
                 
@@ -22,10 +47,16 @@ export default function Inscription() {
                 <input className="w3-input w3-margin-bottom" type="text" id="pseudo" name="pseudo" placeholder="Pseudo" required />
                 
                 <label>Mot de passe</label>
-                <input className="w3-input w3-margin-bottom" type="password" id="password" name="password" placeholder="••••••••" minLength={8} maxLength={32} required/>
-                
-                <button className="w3-button w3-block w3-round w3-margin-top btn-blaze">
-                    s'inscrire
+                <input className="w3-input w3-margin-bottom" type="password" id="password" name="confirmation" placeholder="••••••••" minLength={8} maxLength={32} required/>
+                           
+                <label>Confirmation du mot de passe</label>
+                <input className="w3-input w3-margin-bottom" type="password" id="password" name="confirmation" placeholder="••••••••" minLength={8} maxLength={32} required/>
+
+                <button
+                  type="submit"
+                  className="w3-button w3-block w3-round w3-margin-top btn-blaze"
+                >
+                S'inscrire
                 </button>
             </form>
         </div>
