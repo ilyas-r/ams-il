@@ -14,9 +14,9 @@ export default function Header() {
 
         <div className="w3-hide-small header-nav-desktop">
           <Link to="/" className="w3-button w3-hover-none nav-link">Accueil</Link>
+          <Link to="/video" className="w3-button w3-hover-none nav-link">Watch</Link>
+          <Link to="/support" className="w3-button w3-hover-none nav-link">Support</Link>
           <Link to="/login" className="w3-button w3-hover-none nav-link">S'identifier</Link>
-          <Link to="/inscription" className="w3-button w3-hover-none nav-link">S'inscrire</Link>
-          <Link to="/video" className="w3-button w3-hover-none nav-link">video</Link>
         </div>
 
         <button 
@@ -28,8 +28,9 @@ export default function Header() {
       {isMenuOpen && (
         <div className="w3-bar-block w3-hide-large w3-hide-medium header-mobile-menu">
           <Link to="/" onClick={() => setIsMenuOpen(false)} className="w3-bar-item w3-button w3-padding-16 nav-link">Accueil</Link>
+          <Link to="/video" onClick={() => setIsMenuOpen(false)} className="w3-bar-item w3-button w3-padding-16 nav-link">Watch</Link>
+          <Link to="/support" onClick={() => setIsMenuOpen(false)} className="w3-bar-item w3-button w3-padding-16 nav-link">Support</Link>
           <Link to="/login" onClick={() => setIsMenuOpen(false)} className="w3-bar-item w3-button w3-padding-16 nav-link">S'identifier</Link>
-          <Link to="/video" onClick={() => setIsMenuOpen(false)} className="w3-bar-item w3-button w3-padding-16 nav-link">video</Link>
         </div>
       )}
     </header>

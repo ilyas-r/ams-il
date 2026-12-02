@@ -4,6 +4,7 @@ import Home from './pages/Home';
 import Login from './pages/Login';
 import Video from './pages/Video';
 import Inscription from './pages/Inscription';
+import Support from './pages/Support';
 
 
 export default function App() {
@@ -15,6 +16,7 @@ export default function App() {
           <Route path="/login" element={<Login />} />
           <Route path="/video" element={<Video />} />
           <Route path="/inscription" element={<Inscription />} />
+          <Route path="/support" element={<Support />} />
         </Route>
       </Routes>
     </BrowserRouter>
