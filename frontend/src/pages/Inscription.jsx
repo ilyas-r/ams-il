@@ -1,6 +1,9 @@
 import { Link } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
+
 
 export default function Inscription() {
+      const navigate = useNavigate();
   return (
     <div className="w3-container w3-padding-64">
       
@@ -38,7 +41,7 @@ export default function Inscription() {
             if (!response.ok) {
                 alert(data.erreur);
             } else {
-                alert(data.message);
+                navigate('/inscription-reussie');
             }
         }}>      
                 <label>Nom d’utilisateur (unique)</label>
