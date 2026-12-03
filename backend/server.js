@@ -298,6 +298,7 @@ app.use((err, req, res, next) => {
   res.status(500).json({ erreur: 'Erreur interne du serveur.' });
 });
 
+
 serveur.listen(PORT, async () => {
   console.log(`Serveur démarré sur http://localhost:${PORT}`);
 
