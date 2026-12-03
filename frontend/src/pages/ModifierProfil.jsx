@@ -1,4 +1,4 @@
-
+import { Link } from 'react-router-dom';
 import { useState, useEffect } from 'react';
 
 export default function ModifierProfil() {
@@ -7,8 +7,8 @@ export default function ModifierProfil() {
   const [password, setPassword] = useState('');
   const [erreur, setErreur] = useState('');
   const [message, setMessage] = useState('');
-
-  // Récupération du profil actuel
+  const [profilSupprime, setProfilSupprime] = useState(false);
+  
   useEffect(() => {
     async function recupererProfil() {
       const token = localStorage.getItem('token');
@@ -38,7 +38,6 @@ export default function ModifierProfil() {
     recupererProfil();
   }, []);
 
-  // Enregistrement des modifications
   async function modifierProfil(e) {
     e.preventDefault();
     setErreur('');
@@ -67,9 +66,9 @@ export default function ModifierProfil() {
         return;
       }
 
-      // Mise à jour des informations conservées dans le navigateur
+      // Maj info navigateur
       localStorage.setItem('utilisateur', JSON.stringify(data.utilisateur));
-
+      window.dispatchEvent(new Event('connexion'));
       setPassword('');
       setMessage(data.message);
 
@@ -78,8 +77,55 @@ export default function ModifierProfil() {
     }
   }
 
+  async function supprimerProfil() {
+  const confirmation = window.confirm(
+    'Attention ! Voulez-vous vraiment supprimer définitivement votre compte ?'
+  );
+
+  if (!confirmation) return;
+
+  const token = localStorage.getItem('token');
+
+  try {
+    const response = await fetch('http://localhost:3000/api/profil', {
+      method: 'DELETE',
+      headers: {
+        Authorization: `Bearer ${token}`
+      }
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      setErreur(data.erreur);
+      return;
+    }
+
+    localStorage.removeItem('token');
+    localStorage.removeItem('utilisateur');
+
+    window.dispatchEvent(new Event('connexion'));
+
+    setProfilSupprime(true);
+
+  } catch (err) {
+    setErreur('Impossible de contacter le serveur.');
+  }
+}
   return (
     <div className="w3-container w3-padding-64">
+      {profilSupprime ? (
+        <div className="card-dark w3-padding-32 login-card w3-center">
+          <h2>COMPTE SUPPRIMÉ</h2>
+
+          <p>Votre compte a bien été supprimé.</p>
+          <p>Nous espérons vous revoir bientôt !</p>
+
+          <Link to="/" className="w3-button w3-round btn-blaze">
+            Retour à l'accueil
+          </Link>
+        </div>
+      ) : (
       <div className="card-dark w3-padding-32 login-card">
 
         <div className="w3-container w3-center">
@@ -137,11 +183,18 @@ export default function ModifierProfil() {
             >
               Enregistrer les modifications
             </button>
+            <button
+              type="button"
+              onClick={supprimerProfil}
+              className="w3-button w3-block w3-round w3-margin-top w3-red"
+            >
+              Supprimer mon compte
+            </button>
 
-          </form>
+            </form>
+          </div>
         </div>
-
-      </div>
+      )}
     </div>
   );
 }

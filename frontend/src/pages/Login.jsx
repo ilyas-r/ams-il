@@ -34,6 +34,7 @@ export default function Login() {
       // Conservation des informations utilisateur
       localStorage.setItem('utilisateur', JSON.stringify(data.utilisateur));
 
+      window.dispatchEvent(new Event('connexion'));
       navigate('/connexion-reussie');
 
     } catch (err) {

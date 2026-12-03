@@ -93,7 +93,6 @@ app.put('/api/profil', verifierToken, async (req, res) => {
   try {
     const { username, pseudo, password } = req.body;
 
-    // Vérification des champs obligatoires
     if (!username || !pseudo) {
       return res.status(400).json({
         erreur: 'Le username et le pseudo sont obligatoires.'
@@ -111,15 +110,12 @@ app.put('/api/profil', verifierToken, async (req, res) => {
         erreur: 'Le mot de passe doit faire entre 8 et 32 caractères.'
       });
     }
-
-    // Si un nouveau mot de passe est fourni, on le chiffre
     let passwordHash = null;
 
     if (password) {
       passwordHash = await bcrypt.hash(password, 10);
     }
 
-    // Modification dans PostgreSQL
     const { rows } = await pool.query(
       `UPDATE compte
        SET username = $1,
@@ -143,7 +139,6 @@ app.put('/api/profil', verifierToken, async (req, res) => {
     });
 
   } catch (err) {
-    // Username déjà utilisé
     if (err.code === '23505') {
       return res.status(409).json({
         erreur: "Ce nom d'utilisateur est déjà utilisé."
@@ -154,6 +149,28 @@ app.put('/api/profil', verifierToken, async (req, res) => {
 
     return res.status(500).json({
       erreur: 'Erreur lors de la modification du profil.'
+    });
+  }
+});
+
+// Suppression du profil
+app.delete('/api/profil', verifierToken, async (req, res) => {
+  try {
+    const resultat = await pool.query(
+      'DELETE FROM compte WHERE id_compte = $1 RETURNING id_compte',
+      [req.id_compte]
+    );
+
+    if (resultat.rowCount === 0) {
+      return res.status(404).json({ erreur: 'Utilisateur introuvable.' });
+    }
+
+    return res.json({ message: 'Compte supprimé avec succès.' });
+
+  } catch (err) {
+    console.error('[suppression profil]', err.message);
+    return res.status(500).json({
+      erreur: 'Erreur lors de la suppression du compte.'
     });
   }
 });
@@ -176,7 +193,6 @@ app.post('/api/inscription', async (req, res) => {
   try {
     const { username, pseudo, password } = req.body;
 
-    // Vérification des champs
     if (!username || !pseudo || !password) {
       return res.status(400).json({
         erreur: 'Tous les champs sont obligatoires.'
@@ -189,10 +205,8 @@ app.post('/api/inscription', async (req, res) => {
       });
     }
 
-    // Hachage du mot de passe
     const passwordHash = await bcrypt.hash(password, 10);
 
-    // Insertion dans PostgreSQL
     const { rows } = await pool.query(
       `INSERT INTO compte (username, pseudo, password_hash)
        VALUES ($1, $2, $3)
@@ -227,14 +241,12 @@ app.post('/api/connexion', async (req, res) => {
   try {
     const { username, password } = req.body;
 
-    // Vérification des champs
     if (!username || !password) {
       return res.status(400).json({
         erreur: 'Tous les champs sont obligatoires.'
       });
     }
 
-    // Recherche de l'utilisateur dans la BDD
     const { rows } = await pool.query(
       `SELECT * FROM compte WHERE username = $1`,
       [username]
@@ -248,7 +260,6 @@ app.post('/api/connexion', async (req, res) => {
 
     const utilisateur = rows[0];
 
-    // Vérification du mot de passe
     const motDePasseValide = await bcrypt.compare(
       password,
       utilisateur.password_hash
@@ -292,7 +303,7 @@ app.use((req, res) => {
   res.status(404).json({ erreur: 'Route inconnue.' });
 });
 
-// Gestionnaire d'erreurs global (les 4 paramètres sont obligatoires).
+// Gestionnaire d'erreurs global
 app.use((err, req, res, next) => {
   console.error(err);
   res.status(500).json({ erreur: 'Erreur interne du serveur.' });

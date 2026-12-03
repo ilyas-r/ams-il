@@ -10,16 +10,22 @@ export default function Header() {
   const navigate = useNavigate();
 
   useEffect(() => {
-    function verifierConnexion() {
-      const token = localStorage.getItem('token');
-      const user = localStorage.getItem('utilisateur');
+  function verifierConnexion() {
+    const token = localStorage.getItem('token');
+    const user = localStorage.getItem('utilisateur');
 
-      setConnecte(!!token);
-      setUtilisateur(user ? JSON.parse(user) : null);
-    }
+    setConnecte(!!token);
+    setUtilisateur(user ? JSON.parse(user) : null);
+  }
 
-    verifierConnexion();
-  }, []);
+  verifierConnexion();
+
+  window.addEventListener('connexion', verifierConnexion);
+
+  return () => {
+    window.removeEventListener('connexion', verifierConnexion);
+  };
+}, []);
 
   function deconnecter() {
     localStorage.removeItem('token');
