@@ -208,6 +208,12 @@ label {
   margin-bottom: 12px;
 }
 
+.jw-chat-identity {
+  color: var(--text-muted);
+  font-size: 13px;
+  margin: 4px 0 0;
+}
+
 .jw-chatbox {
   flex: 1;
   min-height: 280px;
@@ -227,6 +233,24 @@ label {
 .jw-chatbox-text {
   background-color: rgba(255, 255, 255, 0.05);
   word-break: break-word;
+}
+
+.jw-chat-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.jw-chat-author {
+  color: var(--blaze-yellow);
+  font-size: 14px;
+}
+
+.jw-chat-time {
+  color: var(--text-muted);
+  font-size: 12px;
 }
 
 .jw-chat-content {

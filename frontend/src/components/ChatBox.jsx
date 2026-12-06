@@ -1,9 +1,17 @@
 import { useEffect, useRef, useState } from 'react';
 import { useChat } from '../hooks/useChat';
 
+function formaterHeure(timestamp) {
+  const date = new Date(timestamp);
+  return date.toLocaleTimeString('fr-FR', {
+    hour: '2-digit',
+    minute: '2-digit',
+  });
+}
+
 export default function ChatBox({ socket, roomId, estConnecte }) {
   const [saisie, setSaisie] = useState('');
-  const { messages, envoyerMessage } = useChat(socket, roomId);
+  const { messages, pseudoActuel, envoyerMessage } = useChat(socket, roomId);
   const finMessagesRef = useRef(null);
 
   useEffect(() => {
@@ -22,6 +30,11 @@ export default function ChatBox({ socket, roomId, estConnecte }) {
     <div className="jw-chat-container">
       <div className="w3-center jw-chat-header">
         <h4 className="jw-video-title">CHAT</h4>
+        {pseudoActuel && (
+          <p className="jw-chat-identity">
+            <b>{pseudoActuel}</b>
+          </p>
+        )}
       </div>
 
       <div className="jw-chatbox">
@@ -30,6 +43,10 @@ export default function ChatBox({ socket, roomId, estConnecte }) {
         ) : (
           messages.map((msg) => (
             <div key={msg.id} className="jw-chatbox-text w3-card w3-round w3-padding-small w3-margin-bottom">
+              <div className="jw-chat-meta">
+                <b className="jw-chat-author">{msg.pseudo}</b>
+                <span className="jw-chat-time">{formaterHeure(msg.envoyeLe)}</span>
+              </div>
               <p className="jw-chat-content">{msg.contenu}</p>
             </div>
           ))
@@ -53,4 +70,3 @@ export default function ChatBox({ socket, roomId, estConnecte }) {
     </div>
   );
 }
-
