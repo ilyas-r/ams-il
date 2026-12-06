@@ -1,6 +1,7 @@
 @import url('https://fonts.googleapis.com/css2?family=VT323&display=swap');
 
 :root {
+  color-scheme: dark;
   /* Palette Blaze / Gamer Dark Mode */
   --bg-main: #121212; /* Fond principal très sombre */
   --bg-card: #1e1e1e; /* Fond des cartes un peu plus clair */
@@ -221,6 +222,30 @@ label {
   overflow-y: auto;
   margin-bottom: 12px;
   padding-right: 4px;
+}
+
+.jw-chatbox::-webkit-scrollbar {
+  width: 6px;
+}
+
+.jw-chatbox::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.jw-chatbox::-webkit-scrollbar-thumb {
+  background-color: #444444;
+  border-radius: 999px;
+}
+
+.jw-chatbox::-webkit-scrollbar-thumb:hover {
+  background-color: #666666;
+}
+
+@supports not selector(::-webkit-scrollbar) {
+  .jw-chatbox {
+    scrollbar-width: thin;
+    scrollbar-color: #444444 transparent;
+  }
 }
 
 .jw-chat-empty {
