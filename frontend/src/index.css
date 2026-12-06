@@ -237,6 +237,7 @@ label {
 .jw-chat-form {
   display: flex;
   gap: 8px;
+  margin-bottom: 10px;
 }
 
 .jw-chat-input {
@@ -247,6 +248,7 @@ label {
 .jw-video {
   background-color: rgba(0, 0, 0, 0.3);
   overflow: hidden;
+  margin-bottom: 10px;
 }
 
 .jw-video-header {
