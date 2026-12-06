@@ -4,6 +4,7 @@ import { pool, testerConnexion } from './db.js';
 import http from 'node:http';
 import { Server } from 'socket.io';
 import { initVideoSync } from './sockets/videoSync.js';
+import { initChat } from './sockets/chat.js';
 import bcrypt from 'bcryptjs';
 import cors from 'cors';
 import jwt from 'jsonwebtoken';
@@ -29,6 +30,7 @@ const io = new Server(serveur, {
 });
 
 initVideoSync(io);
+initChat(io);
 
 
  // Vérification du JWT
