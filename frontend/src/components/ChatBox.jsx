@@ -11,7 +11,7 @@ function formaterHeure(timestamp) {
 
 export default function ChatBox({ socket, roomId, estConnecte }) {
   const [saisie, setSaisie] = useState('');
-  const { messages, pseudoActuel, envoyerMessage } = useChat(socket, roomId);
+  const { messages, pseudoActuel, erreurChat, envoyerMessage } = useChat(socket, roomId);
   const finMessagesRef = useRef(null);
 
   useEffect(() => {
@@ -22,8 +22,9 @@ export default function ChatBox({ socket, roomId, estConnecte }) {
 
   function handleSubmit(event) {
     event.preventDefault();
-    envoyerMessage(saisie);
-    setSaisie('');
+    if (envoyerMessage(saisie)) {
+      setSaisie('');
+    }
   }
 
   return (
@@ -54,10 +55,13 @@ export default function ChatBox({ socket, roomId, estConnecte }) {
         <div ref={finMessagesRef} />
       </div>
 
+      {erreurChat && <p className="jw-error-text">{erreurChat}</p>}
+
       <form onSubmit={handleSubmit} className="jw-chat-form">
         <input
           className="w3-input jw-chat-input"
           type="text"
+          maxLength={500}
           value={saisie}
           onChange={(e) => setSaisie(e.target.value)}
           placeholder="Écrire un message..."
@@ -67,6 +71,8 @@ export default function ChatBox({ socket, roomId, estConnecte }) {
           Envoyer
         </button>
       </form>
+
+      <div className="jw-chat-counter">{saisie.length} / 500</div>
     </div>
   );
 }

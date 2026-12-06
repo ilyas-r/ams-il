@@ -1,3 +1,5 @@
+const LONGUEUR_MAX_MESSAGE = 500;
+
 function genererPseudoInvite() {
   const numero = Math.floor(100 + Math.random() * 900);
   return `Invité-${numero}`;
@@ -35,13 +37,27 @@ export function initChat(io) {
     socket.on('chat:send', (data) => {
       const idSalon = socket.data.chatRoomId;
       if (!idSalon) return;
-      if (!data || typeof data.contenu !== 'string') return;
+
+      const texteBrut = data && typeof data.contenu === 'string' ? data.contenu : '';
+      const contenu = texteBrut.trim();
+
+      if (contenu.length === 0) {
+        socket.emit('chat:error', { message: 'Le message ne peut pas être vide' });
+        return;
+      }
+
+      if (contenu.length > LONGUEUR_MAX_MESSAGE) {
+        socket.emit('chat:error', {
+          message: `Le message ne doit pas dépasser ${LONGUEUR_MAX_MESSAGE} caractères`,
+        });
+        return;
+      }
 
       const maintenant = Date.now();
       const message = {
         id: `${maintenant}-${Math.random().toString(36).slice(2, 8)}`,
         pseudo: socket.data.pseudo || genererPseudoInvite(),
-        contenu: data.contenu,
+        contenu: contenu,
         envoyeLe: maintenant,
       };
 
