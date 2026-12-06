@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 const LONGUEUR_MAX_MESSAGE = 500;
+const DELAI_ANTISPAM_MS = 3000;
 
 function recupererPseudoLocal() {
   try {
@@ -17,11 +18,16 @@ export function useChat(socket, roomId) {
   const [messages, setMessages] = useState([]);
   const [pseudoActuel, setPseudoActuel] = useState(() => recupererPseudoLocal() || '');
   const [erreurChat, setErreurChat] = useState('');
+  const dernierEnvoiRef = useRef(0);
 
   useEffect(() => {
     function rejoindreChat() {
       const pseudo = recupererPseudoLocal();
       socket.emit('chat:join', { roomId, pseudo });
+    }
+
+    function onHistory(listeMessages) {
+      setMessages(listeMessages);
     }
 
     function onMessage(nouveauMessage) {
@@ -37,6 +43,7 @@ export function useChat(socket, roomId) {
     }
 
     socket.on('connect', rejoindreChat);
+    socket.on('chat:history', onHistory);
     socket.on('chat:message', onMessage);
     socket.on('chat:pseudo', onPseudo);
     socket.on('chat:error', onError);
@@ -47,6 +54,7 @@ export function useChat(socket, roomId) {
 
     return () => {
       socket.off('connect', rejoindreChat);
+      socket.off('chat:history', onHistory);
       socket.off('chat:message', onMessage);
       socket.off('chat:pseudo', onPseudo);
       socket.off('chat:error', onError);
@@ -68,6 +76,15 @@ export function useChat(socket, roomId) {
       return false;
     }
 
+    const maintenant = Date.now();
+    const tempsEcoule = maintenant - dernierEnvoiRef.current;
+    if (tempsEcoule < DELAI_ANTISPAM_MS) {
+      const secondesRestantes = Math.ceil((DELAI_ANTISPAM_MS - tempsEcoule) / 1000);
+      setErreurChat(`Anti-spam : veuillez patienter ${secondesRestantes} s`);
+      return false;
+    }
+
+    dernierEnvoiRef.current = maintenant;
     socket.emit('chat:send', { contenu });
     return true;
   }
