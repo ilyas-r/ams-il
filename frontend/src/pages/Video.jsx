@@ -54,7 +54,7 @@ export default function Video() {
       {/* --- COLONNE CHAT --- */}
       <div className="w3-third w3-padding-16 home-col">
         <div className="card-dark w3-padding home-card-inner">
-          <ChatBox estConnecte={estConnecte} />
+          <ChatBox socket={socket} roomId={roomId} estConnecte={estConnecte} />
         </div>
       </div>
     </div>

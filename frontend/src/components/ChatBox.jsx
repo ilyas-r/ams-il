@@ -1,11 +1,20 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { useChat } from '../hooks/useChat';
 
-export default function ChatBox({ estConnecte }) {
+export default function ChatBox({ socket, roomId, estConnecte }) {
   const [saisie, setSaisie] = useState('');
-  const messages = [];
+  const { messages, envoyerMessage } = useChat(socket, roomId);
+  const finMessagesRef = useRef(null);
+
+  useEffect(() => {
+    if (finMessagesRef.current) {
+      finMessagesRef.current.scrollIntoView({ behavior: 'smooth' });
+    }
+  }, [messages]);
 
   function handleSubmit(event) {
     event.preventDefault();
+    envoyerMessage(saisie);
     setSaisie('');
   }
 
@@ -17,7 +26,7 @@ export default function ChatBox({ estConnecte }) {
 
       <div className="jw-chatbox">
         {messages.length === 0 ? (
-          <p className="jw-chat-empty">Aucun message pour le moment.</p>
+          <p className="jw-chat-empty">Aucun message pour le moment</p>
         ) : (
           messages.map((msg) => (
             <div key={msg.id} className="jw-chatbox-text w3-card w3-round w3-padding-small w3-margin-bottom">
@@ -25,6 +34,7 @@ export default function ChatBox({ estConnecte }) {
             </div>
           ))
         )}
+        <div ref={finMessagesRef} />
       </div>
 
       <form onSubmit={handleSubmit} className="jw-chat-form">
@@ -43,3 +53,4 @@ export default function ChatBox({ estConnecte }) {
     </div>
   );
 }
+
