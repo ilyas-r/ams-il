@@ -198,12 +198,49 @@ label {
 }
 
 /* CHATBOX */
-.jw-chatbox {
-  margin-bottom: 10px;
+.jw-chat-container {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
 }
+
+.jw-chat-header {
+  margin-bottom: 12px;
+}
+
+.jw-chatbox {
+  flex: 1;
+  min-height: 280px;
+  max-height: 420px;
+  overflow-y: auto;
+  margin-bottom: 12px;
+  padding-right: 4px;
+}
+
+.jw-chat-empty {
+  color: var(--text-muted);
+  text-align: center;
+  font-size: 14px;
+  margin-top: 32px;
+}
+
 .jw-chatbox-text {
-  margin: 5px;
-  word-break: break-word; 
+  background-color: rgba(255, 255, 255, 0.05);
+  word-break: break-word;
+}
+
+.jw-chat-content {
+  margin: 0;
+  font-size: 14px;
+}
+
+.jw-chat-form {
+  display: flex;
+  gap: 8px;
+}
+
+.jw-chat-input {
+  flex: 1;
 }
 
 /* VIDEO */
