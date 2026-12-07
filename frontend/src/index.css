@@ -198,6 +198,34 @@ label {
   margin-bottom: 24px;
 }
 
+/* SUPPORT */
+.support-card {
+  max-width: 900px;
+  margin: auto;
+}
+
+.support-item {
+  padding: 16px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.support-item:last-child {
+  border-bottom: none;
+}
+
+.support-question {
+  margin-bottom: 4px;
+}
+
+.support-answer {
+  color: var(--text-muted);
+  margin: 0;
+}
+
+.support-contact p {
+  margin: 4px 0;
+}
+
 /* CHATBOX */
 .jw-chat-container {
   display: flex;
