@@ -190,7 +190,7 @@ export default function YouTubePlayer({ socket, etatVideo }) {
         <div ref={conteneurRef} className="jw-player-mount" />
         {!aUneVideo && (
           <div className="jw-player-placeholder">
-            <p>Collez un lien YouTube ci-dessus pour lancer la lecture synchronisée.</p>
+            <p>Collez un lien YouTube ci-dessus</p>
           </div>
         )}
       </div>
