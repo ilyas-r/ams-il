@@ -4,8 +4,10 @@ import { pool, testerConnexion } from './db.js';
 import http from 'node:http';
 import { Server } from 'socket.io';
 import { initVideoSync } from './sockets/videoSync.js';
+import { initChat } from './sockets/chat.js';
 import bcrypt from 'bcryptjs';
 import cors from 'cors';
+import jwt from 'jsonwebtoken';
 
 const app = express();
 
@@ -16,6 +18,7 @@ app.use(cors({
   origin: CORS_ORIGIN
 }));
 
+// Permet de lire le JSON envoy dans le corps des requêtes.
 app.use(express.json());
 
 const serveur = http.createServer(app);
@@ -27,9 +30,152 @@ const io = new Server(serveur, {
 });
 
 initVideoSync(io);
+initChat(io);
 
-// Permet de lire le JSON envoy dans le corps des requêtes.
-app.use(express.json());
+
+ // Vérification du JWT
+function verifierToken(req, res, next) {
+  const authorization = req.headers.authorization;
+
+  // Vérification de la présence du token
+  if (!authorization || !authorization.startsWith('Bearer ')) {
+    return res.status(401).json({
+      erreur: 'Vous devez être connecté.'
+    });
+  }
+
+  const token = authorization.split(' ')[1];
+
+  try {
+    const decoded = jwt.verify(token, process.env.JWT_SECRET);
+
+    // On récupère l'identifiant du compte
+    req.id_compte = decoded.id_compte;
+
+    next();
+
+  } catch (err) {
+    return res.status(401).json({
+      erreur: 'Token invalide ou expiré.'
+    });
+  }
+}
+
+
+ // Récupération du profil de l'utilisateur connecté
+app.get('/api/profil', verifierToken, async (req, res) => {
+  try {
+    const { rows } = await pool.query(
+      `SELECT id_compte, username, pseudo
+       FROM compte
+       WHERE id_compte = $1`,
+      [req.id_compte]
+    );
+
+    if (rows.length === 0) {
+      return res.status(404).json({
+        erreur: 'Utilisateur introuvable.'
+      });
+    }
+
+    return res.json(rows[0]);
+
+  } catch (err) {
+    console.error('[profil]', err.message);
+
+    return res.status(500).json({
+      erreur: 'Impossible de récupérer le profil.'
+    });
+  }
+});
+
+
+ // Modification du profil de l'utilisateur connecté
+app.put('/api/profil', verifierToken, async (req, res) => {
+  try {
+    const { username, pseudo, password } = req.body;
+
+    if (!username || !pseudo) {
+      return res.status(400).json({
+        erreur: 'Le username et le pseudo sont obligatoires.'
+      });
+    }
+
+    if (username.length > 16 || pseudo.length > 16) {
+      return res.status(400).json({
+        erreur: 'Le username et le pseudo doivent faire 16 caractères maximum.'
+      });
+    }
+
+    if (password && (password.length < 8 || password.length > 32)) {
+      return res.status(400).json({
+        erreur: 'Le mot de passe doit faire entre 8 et 32 caractères.'
+      });
+    }
+    let passwordHash = null;
+
+    if (password) {
+      passwordHash = await bcrypt.hash(password, 10);
+    }
+
+    const { rows } = await pool.query(
+      `UPDATE compte
+       SET username = $1,
+           pseudo = $2,
+           password_hash = COALESCE($3, password_hash),
+           updated_at = NOW()
+       WHERE id_compte = $4
+       RETURNING id_compte, username, pseudo, updated_at`,
+      [username, pseudo, passwordHash, req.id_compte]
+    );
+
+    if (rows.length === 0) {
+      return res.status(404).json({
+        erreur: 'Utilisateur introuvable.'
+      });
+    }
+
+    return res.json({
+      message: 'Profil modifié avec succès.',
+      utilisateur: rows[0]
+    });
+
+  } catch (err) {
+    if (err.code === '23505') {
+      return res.status(409).json({
+        erreur: "Ce nom d'utilisateur est déjà utilisé."
+      });
+    }
+
+    console.error('[modification profil]', err.message);
+
+    return res.status(500).json({
+      erreur: 'Erreur lors de la modification du profil.'
+    });
+  }
+});
+
+// Suppression du profil
+app.delete('/api/profil', verifierToken, async (req, res) => {
+  try {
+    const resultat = await pool.query(
+      'DELETE FROM compte WHERE id_compte = $1 RETURNING id_compte',
+      [req.id_compte]
+    );
+
+    if (resultat.rowCount === 0) {
+      return res.status(404).json({ erreur: 'Utilisateur introuvable.' });
+    }
+
+    return res.json({ message: 'Compte supprimé avec succès.' });
+
+  } catch (err) {
+    console.error('[suppression profil]', err.message);
+    return res.status(500).json({
+      erreur: 'Erreur lors de la suppression du compte.'
+    });
+  }
+});
 
 // Route de test (état du serveur et état de la base de données).
 app.get('/api/sante', async (req, res) => {
@@ -49,7 +195,6 @@ app.post('/api/inscription', async (req, res) => {
   try {
     const { username, pseudo, password } = req.body;
 
-    // Vérification des champs
     if (!username || !pseudo || !password) {
       return res.status(400).json({
         erreur: 'Tous les champs sont obligatoires.'
@@ -62,10 +207,8 @@ app.post('/api/inscription', async (req, res) => {
       });
     }
 
-    // Hachage du mot de passe
     const passwordHash = await bcrypt.hash(password, 10);
 
-    // Insertion dans PostgreSQL
     const { rows } = await pool.query(
       `INSERT INTO compte (username, pseudo, password_hash)
        VALUES ($1, $2, $3)
@@ -94,12 +237,75 @@ app.post('/api/inscription', async (req, res) => {
   }
 });
 
+
+// Connexion d'un utilisateur
+app.post('/api/connexion', async (req, res) => {
+  try {
+    const { username, password } = req.body;
+
+    if (!username || !password) {
+      return res.status(400).json({
+        erreur: 'Tous les champs sont obligatoires.'
+      });
+    }
+
+    const { rows } = await pool.query(
+      `SELECT * FROM compte WHERE username = $1`,
+      [username]
+    );
+
+    if (rows.length === 0) {
+      return res.status(401).json({
+        erreur: 'Identifiants incorrects.'
+      });
+    }
+
+    const utilisateur = rows[0];
+
+    const motDePasseValide = await bcrypt.compare(
+      password,
+      utilisateur.password_hash
+    );
+
+    if (!motDePasseValide) {
+      return res.status(401).json({
+        erreur: 'Identifiants incorrects.'
+      });
+    }
+
+    // Création du JWT
+    const token = jwt.sign(
+      { id_compte: utilisateur.id_compte },
+      process.env.JWT_SECRET,
+      { expiresIn: '1h' }
+    );
+
+    return res.json({
+      message: 'Connexion réussie.',
+      token: token,
+      utilisateur: {
+        id_compte: utilisateur.id_compte,
+        username: utilisateur.username,
+        pseudo: utilisateur.pseudo
+      }
+    });
+
+  } catch (err) {
+    console.error('[connexion]', err.message);
+
+    return res.status(500).json({
+      erreur: 'Erreur lors de la connexion.'
+    });
+  }
+});
+
+
 // Toute route inconnue renvoie une 404 en JSON.
 app.use((req, res) => {
   res.status(404).json({ erreur: 'Route inconnue.' });
 });
 
-// Gestionnaire d'erreurs global (les 4 paramètres sont obligatoires).
+// Gestionnaire d'erreurs global
 app.use((err, req, res, next) => {
   console.error(err);
   res.status(500).json({ erreur: 'Erreur interne du serveur.' });
@@ -126,3 +332,5 @@ async function arreter(signal) {
 
 process.on('SIGINT', () => arreter('SIGINT'));
 process.on('SIGTERM', () => arreter('SIGTERM'));
+
+

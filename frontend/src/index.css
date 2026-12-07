@@ -1,6 +1,7 @@
 @import url('https://fonts.googleapis.com/css2?family=VT323&display=swap');
 
 :root {
+  color-scheme: dark;
   /* Palette Blaze / Gamer Dark Mode */
   --bg-main: #121212; /* Fond principal très sombre */
   --bg-card: #1e1e1e; /* Fond des cartes un peu plus clair */
@@ -226,18 +227,112 @@ label {
 }
 
 /* CHATBOX */
+.jw-chat-container {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.jw-chat-header {
+  margin-bottom: 12px;
+}
+
+.jw-chat-identity {
+  color: var(--text-muted);
+  font-size: 13px;
+  margin: 4px 0 0;
+}
+
 .jw-chatbox {
+  flex: 1;
+  min-height: 280px;
+  max-height: 420px;
+  overflow-y: auto;
+  margin-bottom: 12px;
+  padding-right: 4px;
+}
+
+.jw-chatbox::-webkit-scrollbar {
+  width: 6px;
+}
+
+.jw-chatbox::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.jw-chatbox::-webkit-scrollbar-thumb {
+  background-color: #444444;
+  border-radius: 999px;
+}
+
+.jw-chatbox::-webkit-scrollbar-thumb:hover {
+  background-color: #666666;
+}
+
+@supports not selector(::-webkit-scrollbar) {
+  .jw-chatbox {
+    scrollbar-width: thin;
+    scrollbar-color: #444444 transparent;
+  }
+}
+
+.jw-chat-empty {
+  color: var(--text-muted);
+  text-align: center;
+  font-size: 14px;
+  margin-top: 32px;
+}
+
+.jw-chatbox-text {
+  background-color: rgba(255, 255, 255, 0.05);
+  word-break: break-word;
+}
+
+.jw-chat-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.jw-chat-author {
+  color: var(--blaze-yellow);
+  font-size: 14px;
+}
+
+.jw-chat-time {
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.jw-chat-content {
+  margin: 0;
+  font-size: 14px;
+}
+
+.jw-chat-form {
+  display: flex;
+  gap: 8px;
   margin-bottom: 10px;
 }
-.jw-chatbox-text {
-  margin: 5px;
-  word-break: break-word; 
+
+.jw-chat-input {
+  flex: 1;
+}
+
+.jw-chat-counter {
+  color: var(--text-muted);
+  font-size: 12px;
+  text-align: right;
+  margin-top: 4px;
 }
 
 /* VIDEO */
 .jw-video {
   background-color: rgba(0, 0, 0, 0.3);
   overflow: hidden;
+  margin-bottom: 10px;
 }
 
 .jw-video-header {
