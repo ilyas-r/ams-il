@@ -7,6 +7,11 @@ import { initVideoSync } from './sockets/videoSync.js';
 import bcrypt from 'bcryptjs';
 import cors from 'cors';
 import jwt from 'jsonwebtoken';
+import {
+  validerNomSalon,
+  genererCodeSalon,
+  formaterSalon,
+} from './utils/salon.js';
 
 const app = express();
 
@@ -171,6 +176,86 @@ app.delete('/api/profil', verifierToken, async (req, res) => {
     console.error('[suppression profil]', err.message);
     return res.status(500).json({
       erreur: 'Erreur lors de la suppression du compte.'
+    });
+  }
+});
+
+// Création d'un salon.
+app.post('/api/salons', verifierToken, async (req, res) => {
+  try {
+    const resultat = validerNomSalon(req.body ? req.body.nom : undefined);
+
+    if (!resultat.valide) {
+      return res.status(400).json({ erreur: resultat.erreur });
+    }
+
+    // On retente la génération du code en cas de collision (très rare).
+    for (let tentative = 0; tentative < 5; tentative += 1) {
+      const code = genererCodeSalon();
+
+      try {
+        const { rows } = await pool.query(
+          `INSERT INTO salon (id_compte, nom, code, status)
+           VALUES ($1, $2, $3, 1)
+           RETURNING id_salon, nom, code, status, created_at`,
+          [req.id_compte, resultat.nom, code]
+        );
+
+        return res.status(201).json({
+          message: 'Salon créé avec succès.',
+          salon: formaterSalon(rows[0]),
+        });
+
+      } catch (err) {
+        // 23505 = violation d'unicité : le code existe déjà, on réessaie.
+        if (err.code === '23505') {
+          continue;
+        }
+
+        throw err;
+      }
+    }
+
+    return res.status(500).json({
+      erreur: 'Impossible de générer un code de salon unique. Réessaie.',
+    });
+
+  } catch (err) {
+    if (err.code === '23503') {
+      return res.status(401).json({
+        erreur: 'Compte introuvable. Reconnecte-toi.'
+      });
+    }
+
+    console.error('[création salon]', err.message);
+
+    return res.status(500).json({
+      erreur: 'Erreur lors de la création du salon.'
+    });
+  }
+});
+
+// Liste des salons de l'utilisateur connecté.
+// À déclarer avant toute route /api/salons/:code.
+app.get('/api/salons/mine', verifierToken, async (req, res) => {
+  try {
+    const { rows } = await pool.query(
+      `SELECT id_salon, nom, code, status, created_at
+       FROM salon
+       WHERE id_compte = $1
+       ORDER BY created_at DESC`,
+      [req.id_compte]
+    );
+
+    return res.json({
+      salons: rows.map(formaterSalon),
+    });
+
+  } catch (err) {
+    console.error('[mes salons]', err.message);
+
+    return res.status(500).json({
+      erreur: 'Impossible de récupérer vos salons.'
     });
   }
 });
