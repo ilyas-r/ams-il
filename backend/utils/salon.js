@@ -68,16 +68,16 @@ export function genererCodeSalon() {
 }
 
 /**
- * Transforme une ligne SQL de la table salon en objet JSON pour l'API.
+ * Transforme un salon Prisma (ou une ligne SQL) en objet JSON pour l'API.
  * @param {object} salon
  * @returns {object}
  */
 export function formaterSalon(salon) {
   return {
-    id_salon: salon.id_salon,
+    id_salon: salon.idSalon ?? salon.id_salon,
     nom: salon.nom,
     code: salon.code,
     status: salon.status,
-    created_at: salon.created_at,
+    created_at: salon.createdAt ?? salon.created_at,
   };
 }

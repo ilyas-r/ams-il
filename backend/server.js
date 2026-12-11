@@ -213,21 +213,23 @@ app.post('/api/salons', verifierToken, async (req, res) => {
       const code = genererCodeSalon();
 
       try {
-        const { rows } = await pool.query(
-          `INSERT INTO salon (id_compte, nom, code, status)
-           VALUES ($1, $2, $3, 1)
-           RETURNING id_salon, nom, code, status, created_at`,
-          [req.id_compte, resultat.nom, code]
-        );
+        const salon = await prisma.salon.create({
+          data: {
+            idCompte: req.id_compte,
+            nom: resultat.nom,
+            code,
+            status: 1,
+          },
+        });
 
         return res.status(201).json({
           message: 'Salon créé avec succès.',
-          salon: formaterSalon(rows[0]),
+          salon: formaterSalon(salon),
         });
 
       } catch (err) {
-        // 23505 = violation d'unicité : le code existe déjà, on réessaie.
-        if (err.code === '23505') {
+        // P2002 = violation d'unicité : le code existe déjà, on réessaie.
+        if (err.code === 'P2002') {
           continue;
         }
 
@@ -240,7 +242,7 @@ app.post('/api/salons', verifierToken, async (req, res) => {
     });
 
   } catch (err) {
-    if (err.code === '23503') {
+    if (err.code === 'P2003') {
       return res.status(401).json({
         erreur: 'Compte introuvable. Reconnecte-toi.'
       });
@@ -258,16 +260,13 @@ app.post('/api/salons', verifierToken, async (req, res) => {
 // À déclarer avant toute route /api/salons/:code.
 app.get('/api/salons/mine', verifierToken, async (req, res) => {
   try {
-    const { rows } = await pool.query(
-      `SELECT id_salon, nom, code, status, created_at
-       FROM salon
-       WHERE id_compte = $1
-       ORDER BY created_at DESC`,
-      [req.id_compte]
-    );
+    const salons = await prisma.salon.findMany({
+      where: { idCompte: req.id_compte },
+      orderBy: { createdAt: 'desc' },
+    });
 
     return res.json({
-      salons: rows.map(formaterSalon),
+      salons: salons.map(formaterSalon),
     });
 
   } catch (err) {
@@ -288,23 +287,21 @@ app.get('/api/salons/:code', async (req, res) => {
       return res.status(400).json({ erreur: 'Code de salon invalide.' });
     }
 
-    const { rows } = await pool.query(
-      `SELECT s.id_salon, s.nom, s.code, s.status, s.created_at,
-              c.pseudo AS createur_pseudo
-       FROM salon s
-       JOIN compte c ON c.id_compte = s.id_compte
-       WHERE s.code = $1`,
-      [code]
-    );
+    const salon = await prisma.salon.findUnique({
+      where: { code },
+      include: {
+        compte: { select: { pseudo: true } },
+      },
+    });
 
-    if (rows.length === 0) {
+    if (!salon) {
       return res.status(404).json({ erreur: "Ce salon n'existe pas." });
     }
 
     return res.json({
       salon: {
-        ...formaterSalon(rows[0]),
-        createur_pseudo: rows[0].createur_pseudo,
+        ...formaterSalon(salon),
+        createur_pseudo: salon.compte.pseudo,
       },
     });
 
