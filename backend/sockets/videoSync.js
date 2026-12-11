@@ -100,6 +100,12 @@ export function initVideoSync(io) {
       socket.emit('video:state', calculerEtatSalon(salon));
     });
 
+    socket.on('video:request-state', () => {
+      const idSalon = socket.data.roomId;
+      if(!idSalon || !salons[idSalon]) return;
+      socket.emit('video:state', calculerEtatSalon(salons[idSalon]));
+    });
+
     // Un utilisateur charge une nouvelle vidéo YouTube
     socket.on('video:change', (data) => {
       const idSalon = socket.data.roomId;
