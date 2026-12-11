@@ -19,6 +19,26 @@ CREATE TABLE salon (
         ON DELETE CASCADE
 );
 
+CREATE TABLE membre_salon (
+    id_membre INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    id_salon INT NOT NULL,
+    id_compte INT NULL,
+    pseudo VARCHAR(16) NOT NULL,
+    session_id VARCHAR(64) NOT NULL,
+    socket_id VARCHAR(64) NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    CONSTRAINT fk_membre_salon_salon
+        FOREIGN KEY (id_salon) REFERENCES salon(id_salon)
+        ON DELETE CASCADE,
+    CONSTRAINT fk_membre_salon_compte
+        FOREIGN KEY (id_compte) REFERENCES compte(id_compte)
+        ON DELETE CASCADE,
+    CONSTRAINT uq_membre_salon_session
+        UNIQUE (id_salon, session_id)
+);
+
+CREATE INDEX idx_membre_salon_compte ON membre_salon (id_compte);
+
 CREATE TABLE video (
     id_video INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     id_salon INT NOT NULL,
