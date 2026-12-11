@@ -39,6 +39,31 @@ CREATE TABLE membre_salon (
 
 CREATE INDEX idx_membre_salon_compte ON membre_salon (id_compte);
 
+CREATE TABLE bannissement (
+    id_bannissement INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    id_salon INT NOT NULL,
+    id_compte INT NULL,
+    session_id VARCHAR(64) NULL,
+    pseudo VARCHAR(16) NOT NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    CONSTRAINT fk_bannissement_salon
+        FOREIGN KEY (id_salon) REFERENCES salon(id_salon)
+        ON DELETE CASCADE,
+    CONSTRAINT fk_bannissement_compte
+        FOREIGN KEY (id_compte) REFERENCES compte(id_compte)
+        ON DELETE CASCADE,
+    CONSTRAINT ck_bannissement_cible
+        CHECK (id_compte IS NOT NULL OR session_id IS NOT NULL)
+);
+
+CREATE UNIQUE INDEX uq_bannissement_session
+  ON bannissement (id_salon, session_id)
+  WHERE session_id IS NOT NULL;
+
+CREATE UNIQUE INDEX uq_bannissement_compte
+  ON bannissement (id_salon, id_compte)
+  WHERE id_compte IS NOT NULL;
+
 CREATE TABLE video (
     id_video INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     id_salon INT NOT NULL,
