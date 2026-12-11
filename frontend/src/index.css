@@ -90,6 +90,21 @@ label {
   background-color: transparent !important;
 }
 
+/* Bouton de changement de langue */
+.header-nav-desktop .lang-btn {
+  margin-left: 8px;
+  padding: 4px 10px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  font-size: 13px;
+  font-weight: bold;
+  letter-spacing: 1px;
+}
+
+.header-nav-desktop .lang-btn:hover {
+  border-color: var(--blaze-yellow);
+}
+
 .nav-bar {
   display: 'flex';
   align-items: center;
