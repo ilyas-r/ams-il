@@ -42,15 +42,22 @@ export default function ChatBox({ socket, roomId, estConnecte }) {
         {messages.length === 0 ? (
           <p className="jw-chat-empty">Aucun message pour le moment</p>
         ) : (
-          messages.map((msg) => (
-            <div key={msg.id} className="jw-chatbox-text w3-card w3-round w3-padding-small w3-margin-bottom">
-              <div className="jw-chat-meta">
-                <b className="jw-chat-author">{msg.pseudo}</b>
-                <span className="jw-chat-time">{formaterHeure(msg.envoyeLe)}</span>
+          messages.map((msg) =>
+            // message automatique
+            msg.systeme ? (
+              <p key={msg.id} className="jw-chat-system">
+                {msg.contenu} • {formaterHeure(msg.envoyeLe)}
+              </p>
+            ) : (
+              <div key={msg.id} className="jw-chatbox-text w3-card w3-round w3-padding-small w3-margin-bottom">
+                <div className="jw-chat-meta">
+                  <b className="jw-chat-author">{msg.pseudo}</b>
+                  <span className="jw-chat-time">{formaterHeure(msg.envoyeLe)}</span>
+                </div>
+                <p className="jw-chat-content">{msg.contenu}</p>
               </div>
-              <p className="jw-chat-content">{msg.contenu}</p>
-            </div>
-          ))
+            )
+          )
         )}
         <div ref={finMessagesRef} />
       </div>

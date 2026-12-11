@@ -4,6 +4,7 @@ import ChatBox from '../components/ChatBox';
 import MembresList from '../components/MembresList';
 import YouTubePlayer from '../components/YouTubePlayer';
 import { useVideoSync } from '../hooks/useVideoSync';
+import { useNotifications } from '../hooks/useNotifications';
 
 export default function Video() {
   const [searchParams] = useSearchParams();
@@ -11,6 +12,7 @@ export default function Video() {
 
   const [lienVideo, setLienVideo] = useState('');
   const { socket, estConnecte, etatVideo, erreur, chargerVideo } = useVideoSync(roomId);
+  const { notifications } = useNotifications(socket);
 
   function handleSubmit(event) {
     event.preventDefault();
@@ -21,6 +23,16 @@ export default function Video() {
 
   return (
     <div className="w3-row-padding w3-margin">
+      {/*Notifications*/}
+      {notifications.length > 0 && (
+        <div className="jw-notifs-container">
+          {notifications.map((notif) => (
+            <div key={notif.id} className="jw-notif-toast">
+              {notif.texte}
+            </div>
+          ))}
+        </div>
+      )}
       {/* --- COLONNE VIDÉO --- */}
       <div className="w3-twothird w3-padding-16 home-col">
         <div className="card-dark w3-padding home-card-inner">

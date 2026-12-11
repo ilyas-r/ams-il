@@ -458,3 +458,34 @@ label {
   border-radius: 4px;
   text-transform: uppercase;
 }
+
+/* Message automatique dans le chat (arrivée / départ d'un membre) */
+.jw-chat-system {
+  color: var(--text-muted);
+  font-size: 12px;
+  font-style: italic;
+  text-align: center;
+  margin: 6px 0;
+}
+
+/* Zone flottante en haut à droite pour les notifications du salon */
+.jw-notifs-container {
+  position: fixed;
+  top: 72px;
+  right: 20px;
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* Bulle de notification sombre bordée de jaune Blaze */
+.jw-notif-toast {
+  background-color: var(--bg-card);
+  color: var(--text-main);
+  border: 1px solid var(--blaze-yellow);
+  border-radius: 6px;
+  padding: 10px 14px;
+  font-size: 14px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+}

@@ -99,6 +99,22 @@ export function initMembres(io) {
                 //envoi la liste des membres a jour a tous
                 const liste = await chargerMembresBdd(salon.idSalon, salon.idCompte);
                 io.to(codeSalon).emit('membres:list', liste);
+
+                // message auto visible uniqument pour ceux qui sont deja
+                const texteArrivee = `${pseudo} a rejoint le salon.`;
+                    socket.to(codeSalon).emit('salon:notification', {
+                    id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+                    texte: texteArrivee,
+                });
+
+                // Message auto pour tout le monde
+                io.to(codeSalon).emit('chat:message', {
+                    id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+                    pseudo: 'Système',
+                    contenu: texteArrivee,
+                    envoyeLe: Date.now(),
+                    systeme: true,
+                });
             } catch (err) {
                 console.error('[membres] Erreur prisma :', err.message);
             }
@@ -121,6 +137,24 @@ export function initMembres(io) {
                 //envoi de la nouvelle liste sans le membre
                 const liste = await chargerMembresBdd(idSalon, socket.data.idCompteChefBdd);
                 io.to(codeSalon).emit('membres:list', liste);
+
+                const pseudo = socket.data.pseudo || 'Un membre';
+                const texteDepart = `${pseudo} a quitté le salon.`;
+
+                // message auto aux personnes restantes
+                socket.to(codeSalon).emit('salon:notification', {
+                    id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+                    texte: texteDepart,
+                });
+
+                // Message auto dans le chat
+                io.to(codeSalon).emit('chat:message', {
+                    id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+                    pseudo: 'Système',
+                    contenu: texteDepart,
+                    envoyeLe: Date.now(),
+                    systeme: true,
+                });
             } catch (err) {
                 console.error('[membres] Erreur prisma :', err.message); 
             }
