@@ -1,9 +1,11 @@
 import { Link } from 'react-router-dom';
 import { useNavigate } from 'react-router-dom';
 import { useState } from 'react';
+import { useLangue } from '../i18n/useLangue';
 
 export default function Login() {
   const navigate = useNavigate();
+  const { t } = useLangue();
   const [erreur, setErreur] = useState('');
 
   async function connecter(e) {
@@ -38,8 +40,8 @@ export default function Login() {
       window.dispatchEvent(new Event('connexion'));
       navigate('/connexion-reussie');
 
-    } catch (err) {
-      setErreur('Impossible de contacter le serveur.');
+    } catch {
+      setErreur(t('common.erreurServeur'));
     }
   }
 
@@ -48,24 +50,24 @@ export default function Login() {
       <div className="card-dark w3-padding-32 login-card">
 
         <div className="w3-container w3-center">
-          <h2>CONNEXION</h2>
-          <p className="login-subtitle">Entrez vos identifiants pour continuer</p>
-          <Link to="/inscription" className="w3-button w3-hover-none nav-link">Je n'ai pas encore de compte</Link>
+          <h2>{t('login.titre')}</h2>
+          <p className="login-subtitle">{t('login.sousTitre')}</p>
+          <Link to="/inscription" className="w3-button w3-hover-none nav-link">{t('login.pasCompte')}</Link>
         </div>
 
         <div className="w3-container">
           <form onSubmit={connecter}>
 
-            <label>Username</label>
+            <label>{t('login.username')}</label>
             <input
               className="w3-input w3-margin-bottom"
               type="text"
               name="username"
-              placeholder="Votre username"
+              placeholder={t('login.usernamePlaceholder')}
               required
             />
 
-            <label>Mot de passe</label>
+            <label>{t('login.motDePasse')}</label>
             <input
               className="w3-input w3-margin-bottom"
               type="password"
@@ -82,7 +84,7 @@ export default function Login() {
               type="submit"
               className="w3-button w3-block w3-round w3-margin-top btn-blaze"
             >
-              Se connecter
+              {t('login.seConnecter')}
             </button>
 
           </form>

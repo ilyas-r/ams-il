@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { useLangue } from '../i18n/useLangue';
 
 // Charge le script officiel de l'API YouTube une seule fois, puis appelle le callback.
 function chargerApiYoutube(onPret) {
@@ -20,6 +21,7 @@ function chargerApiYoutube(onPret) {
 }
 
 export default function YouTubePlayer({ socket, etatVideo }) {
+  const { t } = useLangue();
   const conteneurRef = useRef(null);
   const lecteurRef = useRef(null);
   const lecteurPretRef = useRef(false);
@@ -190,7 +192,7 @@ export default function YouTubePlayer({ socket, etatVideo }) {
         <div ref={conteneurRef} className="jw-player-mount" />
         {!aUneVideo && (
           <div className="jw-player-placeholder">
-            <p>Collez un lien YouTube ci-dessus</p>
+            <p>{t('player.placeholder')}</p>
           </div>
         )}
       </div>

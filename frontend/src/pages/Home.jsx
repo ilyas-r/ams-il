@@ -2,8 +2,10 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { creerSalon } from '../services/salons';
 import RejoindreSalon from '../components/RejoindreSalon';
+import { useLangue } from '../i18n/useLangue';
 
 export default function Home() {
+  const { t } = useLangue();
   const [connecte, setConnecte] = useState(!!localStorage.getItem('token'));
   const [nom, setNom] = useState('');
   const [erreur, setErreur] = useState('');
@@ -37,12 +39,12 @@ export default function Home() {
     const nomNettoye = nom.trim();
 
     if (nomNettoye.length < 4 || nomNettoye.length > 32) {
-      setErreur('Le nom du salon doit faire entre 4 et 32 caractères.');
+      setErreur(t('home.erreurNom'));
       return;
     }
 
     if (!connecte) {
-      setErreur('Connecte-toi pour créer un salon.');
+      setErreur(t('home.erreurConnexion'));
       return;
     }
 
@@ -65,7 +67,7 @@ export default function Home() {
       setCopie(true);
       setTimeout(() => setCopie(false), 2000);
     } catch {
-      setErreur('Impossible de copier automatiquement. Copie le lien à la main.');
+      setErreur(t('home.erreurCopie'));
     }
   }
 
@@ -79,7 +81,7 @@ export default function Home() {
           className="home-logo"
         />
         <p className="w3-large home-subtitle">
-          Regardez des vidéos YouTube simultanément avec vos amis.
+          {t('home.sousTitre')}
         </p>
       </div>
 
@@ -94,16 +96,16 @@ export default function Home() {
               <div className="card-dark w3-padding-24 home-card-inner">
 
                 <div className="w3-container">
-                  <h2>CRÉER UN SALON</h2>
-                  <p className="card-subtitle">invitez vos amis</p>
+                  <h2>{t('home.creerTitre')}</h2>
+                  <p className="card-subtitle">{t('home.invitez')}</p>
 
                   <form onSubmit={creer} className="w3-margin-top">
-                    <label htmlFor="nom-salon">nom salon</label>
+                    <label htmlFor="nom-salon">{t('home.nomSalon')}</label>
                     <input
                       id="nom-salon"
                       className="w3-input w3-margin-bottom"
                       type="text"
-                      placeholder="Ex: Soirée Minecraft"
+                      placeholder={t('home.placeholderNom')}
                       value={nom}
                       onChange={(e) => setNom(e.target.value)}
                       maxLength={32}
@@ -111,7 +113,7 @@ export default function Home() {
 
                     {!connecte && (
                       <p className="salon-info">
-                        <Link to="/login">Connecte-toi</Link> pour créer un salon.
+                        <Link to="/login">{t('home.seConnecter')}</Link> {t('home.pourCreerSalon')}
                       </p>
                     )}
 
@@ -124,17 +126,17 @@ export default function Home() {
                       className="w3-button w3-round w3-block btn-blaze"
                       disabled={chargement}
                     >
-                      {chargement ? 'Création…' : 'creer salon'}
+                      {chargement ? t('home.creation') : t('home.creerSalon')}
                     </button>
                   </form>
 
                   {salonCree && (
                     <div className="salon-succes w3-padding w3-round w3-margin-top">
                       <p className="salon-succes-titre">
-                        Salon <b>{salonCree.nom}</b> créé !
+                        {t('home.salonPrefix')}<b>{salonCree.nom}</b>{t('home.salonSuffix')}
                       </p>
 
-                      <p className="salon-code-label">Code d'invitation</p>
+                      <p className="salon-code-label">{t('home.codeInvitation')}</p>
                       <p className="salon-code">{salonCree.code}</p>
 
                       <div className="salon-lien-row">
@@ -150,7 +152,7 @@ export default function Home() {
                           className="w3-button w3-round btn-blaze"
                           onClick={copierLien}
                         >
-                          {copie ? 'Copié !' : 'Copier'}
+                          {copie ? t('common.copie') : t('home.copier')}
                         </button>
                       </div>
 
@@ -158,7 +160,7 @@ export default function Home() {
                         to={`/salon/${salonCree.code}`}
                         className="w3-button w3-round w3-block salon-lien-voir w3-margin-top"
                       >
-                        Ouvrir le salon
+                        {t('home.ouvrirSalon')}
                       </Link>
                     </div>
                   )}
@@ -173,8 +175,8 @@ export default function Home() {
               <div className="card-dark w3-padding-24 home-card-inner">
 
                 <div className="w3-container">
-                  <h2>REJOINDRE</h2>
-                  <p className="card-subtitle">Vous avez un code d'invitation ?</p>
+                  <h2>{t('home.rejoindreTitre')}</h2>
+                  <p className="card-subtitle">{t('home.rejoindreSousTitre')}</p>
 
                   <RejoindreSalon />
                 </div>

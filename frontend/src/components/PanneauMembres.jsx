@@ -7,10 +7,12 @@ import {
 } from '../services/salons';
 import { obtenirSessionId } from '../services/session';
 import { socket } from '../services/socket';
+import { useLangue } from '../i18n/useLangue';
 
 // Liste des membres d'un salon.
 // Les boutons Expulser / Bannir ne sont affichés qu'au créateur.
 export default function PanneauMembres({ code, actifSocket = false }) {
+  const { t } = useLangue();
   const [membres, setMembres] = useState([]);
   const [bannis, setBannis] = useState([]);
   const [peutModerer, setPeutModerer] = useState(false);
@@ -82,9 +84,12 @@ export default function PanneauMembres({ code, actifSocket = false }) {
   }, [code, actifSocket]);
 
   async function moderer(membre, action) {
-    const libelle = action === 'bannir' ? 'Bannir' : 'Expulser';
+    const question =
+      action === 'bannir'
+        ? t('membres.confirmBannir', { pseudo: membre.pseudo })
+        : t('membres.confirmExpulser', { pseudo: membre.pseudo });
 
-    if (!window.confirm(`${libelle} ${membre.pseudo} du salon ?`)) {
+    if (!window.confirm(question)) {
       return;
     }
 
@@ -107,7 +112,7 @@ export default function PanneauMembres({ code, actifSocket = false }) {
   }
 
   async function leverBannissement(bannissement) {
-    if (!window.confirm(`Autoriser ${bannissement.pseudo} à revenir ?`)) return;
+    if (!window.confirm(t('membres.confirmDebannir', { pseudo: bannissement.pseudo }))) return;
 
     setActionEnCours(`b-${bannissement.id_bannissement}`);
     setErreur('');
@@ -123,7 +128,7 @@ export default function PanneauMembres({ code, actifSocket = false }) {
   }
 
   if (chargement) {
-    return <p className="salon-vide">Chargement des membres…</p>;
+    return <p className="salon-vide">{t('membres.chargement')}</p>;
   }
 
   return (
@@ -131,16 +136,16 @@ export default function PanneauMembres({ code, actifSocket = false }) {
       {erreur && <p className="salon-erreur">{erreur}</p>}
 
       <h3 className="moderation-titre">
-        Membres <span className="moderation-compte">{membres.length}</span>
+        {t('membres.titre')} <span className="moderation-compte">{membres.length}</span>
       </h3>
 
       {peutModerer && (
         <p className="moderation-aide">
-          Tu es le créateur : tu peux expulser ou bannir un membre.
+          {t('membres.aide')}
         </p>      )}
 
       {membres.length === 0 ? (
-        <p className="salon-vide">Personne n'a encore rejoint ce salon.</p>
+        <p className="salon-vide">{t('membres.vide')}</p>
       ) : (
         <ul className="moderation-liste">
           {membres.map((membre) => (
@@ -150,14 +155,14 @@ export default function PanneauMembres({ code, actifSocket = false }) {
                   className={`moderation-point ${
                     membre.en_ligne ? 'moderation-point-on' : ''
                   }`}
-                  title={membre.en_ligne ? 'En ligne' : 'Hors ligne'}
+                  title={membre.en_ligne ? t('membres.enLigne') : t('membres.horsLigne')}
                 />
                 <b>{membre.pseudo}</b>
                 {membre.est_createur && (
-                  <span className="moderation-tag">créateur</span>
+                  <span className="moderation-tag">{t('membres.createur')}</span>
                 )}
                 {membre.id_compte === null && (
-                  <span className="moderation-tag">invité</span>
+                  <span className="moderation-tag">{t('membres.invite')}</span>
                 )}
               </div>
 
@@ -168,18 +173,18 @@ export default function PanneauMembres({ code, actifSocket = false }) {
                     className="w3-button w3-round w3-small moderation-btn"
                     onClick={() => moderer(membre, 'expulser')}
                     disabled={actionEnCours === membre.id_membre}
-                    title="Expulser (kick) : peut revenir"
+                    title={t('membres.expulserTitle')}
                   >
-                    Kick
+                    {t('membres.kick')}
                   </button>
                   <button
                     type="button"
                     className="w3-button w3-round w3-small moderation-btn-danger"
                     onClick={() => moderer(membre, 'bannir')}
                     disabled={actionEnCours === membre.id_membre}
-                    title="Bannir : ne peut plus revenir"
+                    title={t('membres.bannirTitle')}
                   >
-                    Ban
+                    {t('membres.ban')}
                   </button>
                 </div>
               )}
@@ -191,7 +196,7 @@ export default function PanneauMembres({ code, actifSocket = false }) {
       {peutModerer && bannis.length > 0 && (
         <>
           <h3 className="moderation-titre moderation-titre-bannis">
-            Bannis <span className="moderation-compte">{bannis.length}</span>
+            {t('membres.bannis')} <span className="moderation-compte">{bannis.length}</span>
           </h3>
 
           <ul className="moderation-liste">
@@ -208,7 +213,7 @@ export default function PanneauMembres({ code, actifSocket = false }) {
                     onClick={() => leverBannissement(bannissement)}
                     disabled={actionEnCours === `b-${bannissement.id_bannissement}`}
                   >
-                    Débannir
+                    {t('membres.debannir')}
                   </button>
                 </div>
               </li>

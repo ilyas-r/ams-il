@@ -1,15 +1,18 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { changerStatutSalon, mesSalons } from '../services/salons';
+import { useLangue } from '../i18n/useLangue';
+import { traduire } from '../i18n/traductions';
 
-function formaterDate(iso) {
-  return new Date(iso).toLocaleString('fr-FR', {
+function formaterDate(iso, locale) {
+  return new Date(iso).toLocaleString(locale, {
     dateStyle: 'medium',
     timeStyle: 'short',
   });
 }
 
 export default function MesSalons() {
+  const { t, locale } = useLangue();
   const [salons, setSalons] = useState([]);
   const [chargement, setChargement] = useState(true);
   const [erreur, setErreur] = useState('');
@@ -43,7 +46,7 @@ export default function MesSalons() {
     async function charger() {
       if (!localStorage.getItem('token')) {
         if (!annule) {
-          setErreur('Connecte-toi pour voir tes salons.');
+          setErreur(traduire('mesSalons.erreurConnexion'));
           setChargement(false);
         }
         return;
@@ -69,20 +72,20 @@ export default function MesSalons() {
   return (
     <div className="w3-container w3-padding-32 salon-page">
       <div className="w3-margin-bottom">
-        <h2>MES SALONS</h2>
+        <h2>{t('mesSalons.titre')}</h2>
         <p className="card-subtitle">
-          Les salons que tu as créés.
+          {t('mesSalons.sousTitre')}
         </p>
       </div>
 
-      {chargement && <p className="salon-vide">Chargement…</p>}
+      {chargement && <p className="salon-vide">{t('common.chargement')}</p>}
 
       {!chargement && erreur && (
         <div className="card-dark w3-padding w3-round">
           <p className="salon-erreur">{erreur}</p>
           {!localStorage.getItem('token') && (
             <Link to="/login" className="w3-button w3-round btn-blaze">
-              Se connecter
+              {t('mesSalons.seConnecter')}
             </Link>
           )}
         </div>
@@ -90,9 +93,9 @@ export default function MesSalons() {
 
       {!chargement && !erreur && salons.length === 0 && (
         <div className="card-dark w3-padding w3-round w3-center">
-          <p className="salon-vide">Tu n'as encore créé aucun salon.</p>
+          <p className="salon-vide">{t('mesSalons.vide')}</p>
           <Link to="/" className="w3-button w3-round btn-blaze">
-            Créer mon premier salon
+            {t('mesSalons.creerPremier')}
           </Link>
         </div>
       )}
@@ -108,22 +111,22 @@ export default function MesSalons() {
                     salon.status === 1 ? 'salon-badge-ouvert' : 'salon-badge-ferme'
                   }`}
                 >
-                  {salon.status === 1 ? 'Ouvert' : 'Fermé'}
+                  {salon.status === 1 ? t('mesSalons.ouvert') : t('mesSalons.ferme')}
                 </span>
               </div>
 
               <p className="salon-card-meta">
-                Code : <b className="salon-code-petit">{salon.code}</b>
+                {t('mesSalons.code')} <b className="salon-code-petit">{salon.code}</b>
               </p>
               <p className="salon-card-meta">
-                Créé le {formaterDate(salon.created_at)}
+                {t('mesSalons.creeLe', { date: formaterDate(salon.created_at, locale) })}
               </p>
 
               <Link
                 to={`/salon/${salon.code}`}
                 className="w3-button w3-round w3-block salon-lien-voir w3-margin-top"
               >
-                Voir le salon
+                {t('mesSalons.voir')}
               </Link>
 
               <button
@@ -134,7 +137,7 @@ export default function MesSalons() {
                 onClick={() => basculerStatut(salon)}
                 disabled={statutEnCours === salon.id_salon}
               >
-                {salon.status === 1 ? 'Fermer le salon' : 'Rouvrir le salon'}
+                {salon.status === 1 ? t('mesSalons.fermer') : t('mesSalons.rouvrir')}
               </button>
             </div>
           ))}

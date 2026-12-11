@@ -1,3 +1,5 @@
+import { traduire } from '../i18n/traductions';
+
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000';
 
 function jeton() {
@@ -25,7 +27,7 @@ async function requete(chemin, options = {}) {
   const data = await reponse.json().catch(() => ({}));
 
   if (!reponse.ok) {
-    const erreur = new Error(data.erreur || 'Erreur serveur.');
+    const erreur = new Error(data.erreur || traduire('common.erreurServeur'));
     erreur.status = reponse.status;
     throw erreur;
   }
