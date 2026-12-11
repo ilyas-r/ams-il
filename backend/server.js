@@ -12,6 +12,8 @@ import {
   validerNomSalon,
   genererCodeSalon,
   formaterSalon,
+  validerPseudoMembre,
+  estSessionValide,
 } from './utils/salon.js';
 
 const app = express();
@@ -63,6 +65,24 @@ function verifierToken(req, res, next) {
     return res.status(401).json({
       erreur: 'Token invalide ou expiré.'
     });
+  }
+}
+
+// Lit le JWT s'il est présent, sans refuser la requête s'il manque.
+// Renvoie l'identifiant du compte, ou null pour un invité.
+function lireIdCompteOptionnel(req) {
+  const authorization = req.headers.authorization;
+
+  if (!authorization || !authorization.startsWith('Bearer ')) {
+    return null;
+  }
+
+  try {
+    const decoded = jwt.verify(authorization.slice(7), process.env.JWT_SECRET);
+
+    return Number.isInteger(decoded.id_compte) ? decoded.id_compte : null;
+  } catch {
+    return null;
   }
 }
 
@@ -310,6 +330,108 @@ app.get('/api/salons/:code', async (req, res) => {
 
     return res.status(500).json({
       erreur: 'Impossible de récupérer le salon.'
+    });
+  }
+});
+
+// Rejoindre un salon : avec un compte (JWT) ou en invité (pseudo + session).
+app.post('/api/salons/:code/rejoindre', async (req, res) => {
+  try {
+    const code = String(req.params.code || '').trim().toUpperCase();
+
+    if (code === '') {
+      return res.status(400).json({ erreur: 'Code de salon invalide.' });
+    }
+
+    const corps = req.body || {};
+    const sessionId = typeof corps.sessionId === 'string'
+      ? corps.sessionId.trim()
+      : '';
+
+    if (!estSessionValide(sessionId)) {
+      return res.status(400).json({ erreur: 'Session invalide.' });
+    }
+
+    const idCompte = lireIdCompteOptionnel(req);
+    let pseudo;
+
+    if (idCompte !== null) {
+      const compte = await prisma.compte.findUnique({
+        where: { idCompte },
+        select: { pseudo: true },
+      });
+
+      if (!compte) {
+        return res.status(401).json({
+          erreur: 'Compte introuvable. Reconnecte-toi.'
+        });
+      }
+
+      pseudo = compte.pseudo;
+
+    } else {
+      const resultat = validerPseudoMembre(corps.pseudo);
+
+      if (!resultat.valide) {
+        return res.status(400).json({ erreur: resultat.erreur });
+      }
+
+      pseudo = resultat.pseudo;
+    }
+
+    const salon = await prisma.salon.findUnique({
+      where: { code },
+      include: {
+        compte: { select: { pseudo: true } },
+      },
+    });
+
+    if (!salon) {
+      return res.status(404).json({ erreur: "Ce salon n'existe pas." });
+    }
+
+    if (salon.status !== 1) {
+      return res.status(403).json({ erreur: 'Ce salon est fermé.' });
+    }
+
+    const membre = await prisma.membreSalon.upsert({
+      where: {
+        idSalon_sessionId: {
+          idSalon: salon.idSalon,
+          sessionId,
+        },
+      },
+      update: {
+        pseudo,
+        idCompte,
+      },
+      create: {
+        idSalon: salon.idSalon,
+        idCompte,
+        pseudo,
+        sessionId,
+      },
+    });
+
+    return res.json({
+      message: 'Salon rejoint.',
+      salon: {
+        ...formaterSalon(salon),
+        createur_pseudo: salon.compte.pseudo,
+      },
+      membre: {
+        id_membre: membre.idMembre,
+        pseudo: membre.pseudo,
+        id_compte: membre.idCompte,
+      },
+      invite: idCompte === null,
+    });
+
+  } catch (err) {
+    console.error('[rejoindre salon]', err.message);
+
+    return res.status(500).json({
+      erreur: 'Impossible de rejoindre le salon.'
     });
   }
 });

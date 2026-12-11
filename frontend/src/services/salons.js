@@ -47,3 +47,10 @@ export function mesSalons() {
 export function getSalon(code) {
   return requete(`/api/salons/${encodeURIComponent(code)}`);
 }
+
+export function rejoindreSalon(code, { pseudo, sessionId } = {}) {
+  return requete(`/api/salons/${encodeURIComponent(code)}/rejoindre`, {
+    method: 'POST',
+    body: JSON.stringify({ pseudo, sessionId }),
+  });
+}

@@ -6,12 +6,15 @@ const DELAI_ANTISPAM_MS = 3000;
 function recupererPseudoLocal() {
   try {
     const brut = localStorage.getItem('utilisateur');
-    if (!brut) return null;
-    const utilisateur = JSON.parse(brut);
-    return utilisateur && utilisateur.pseudo ? utilisateur.pseudo : null;
+    if (brut) {
+      const utilisateur = JSON.parse(brut);
+      if (utilisateur && utilisateur.pseudo) return utilisateur.pseudo;
+    }
   } catch {
-    return null;
+    // On retombe sur le pseudo d'invité ci-dessous.
   }
+
+  return localStorage.getItem('pseudoInvite');
 }
 
 export function useChat(socket, roomId) {

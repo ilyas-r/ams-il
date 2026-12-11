@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { getSalon } from '../services/salons';
+import RejoindreSalon from '../components/RejoindreSalon';
 
 export default function Salon() {
   const { code } = useParams();
@@ -109,12 +110,10 @@ export default function Salon() {
         </div>
 
         {ouvert ? (
-          <Link
-            to={`/video?room=${salon.code}`}
-            className="w3-button w3-round w3-block btn-blaze w3-margin-top"
-          >
-            Rejoindre la salle vidéo
-          </Link>
+          <div className="salon-rejoindre">
+            <h3>Rejoindre ce salon</h3>
+            <RejoindreSalon codeInitial={salon.code} afficherCode={false} />
+          </div>
         ) : (
           <p className="salon-erreur w3-margin-top">
             Ce salon est fermé et n'accepte plus de membres.

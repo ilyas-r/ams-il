@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { creerSalon } from '../services/salons';
+import RejoindreSalon from '../components/RejoindreSalon';
 
 export default function Home() {
   const [connecte, setConnecte] = useState(!!localStorage.getItem('token'));
@@ -175,21 +176,7 @@ export default function Home() {
                   <h2>REJOINDRE</h2>
                   <p className="card-subtitle">Vous avez un code d'invitation ?</p>
 
-                  {/* #TODO le champs pseudo doit tre visible que si la personne */}
-                  {/*n'est pas connecté */}
-                  <div className="w3-margin-top w3-margin-bottom">
-                    <label>Entrez un pseudo</label>
-                    <input className="w3-input w3-margin-bottom" type="text" placeholder="Entrez votre pseudo" />
-                  </div>
-
-                  <div className="w3-margin-top w3-margin-bottom">
-                    <label>Code du salon</label>
-                    <input className="w3-input w3-margin-bottom" type="text" placeholder="Entrez le code ici..." />
-                  </div>
-
-                  <button className="w3-button w3-round w3-block btn-blaze w3-margin-bottom">
-                    rejoindre
-                  </button>
+                  <RejoindreSalon />
                 </div>
 
               </div>

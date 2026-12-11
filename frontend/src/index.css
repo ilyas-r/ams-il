@@ -552,3 +552,14 @@ label {
 .salon-vide {
   color: var(--text-muted);
 }
+
+.salon-rejoindre {
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+}
+
+.salon-rejoindre h3 {
+  margin: 0 0 8px;
+  font-size: 20px;
+}

@@ -67,6 +67,56 @@ export function genererCodeSalon() {
   return code;
 }
 
+export const PSEUDO_MEMBRE_MIN = 1;
+export const PSEUDO_MEMBRE_MAX = 16;
+
+const REGEX_PSEUDO = /^[\p{L}\p{N} _'’\-!?.]+$/u;
+const REGEX_SESSION_ID = /^[A-Za-z0-9_-]{8,64}$/;
+
+/**
+ * Valide et nettoie le pseudo d'un membre invité (sans compte).
+ * @param {unknown} pseudo
+ * @returns {{ valide: true, pseudo: string } | { valide: false, erreur: string }}
+ */
+export function validerPseudoMembre(pseudo) {
+  if (typeof pseudo !== 'string') {
+    return {
+      valide: false,
+      erreur: 'Le pseudo est obligatoire pour rejoindre en invité.',
+    };
+  }
+
+  const pseudoNettoye = pseudo.trim().replace(/\s+/g, ' ');
+
+  if (
+    pseudoNettoye.length < PSEUDO_MEMBRE_MIN ||
+    pseudoNettoye.length > PSEUDO_MEMBRE_MAX
+  ) {
+    return {
+      valide: false,
+      erreur: `Le pseudo doit faire entre ${PSEUDO_MEMBRE_MIN} et ${PSEUDO_MEMBRE_MAX} caractères.`,
+    };
+  }
+
+  if (!REGEX_PSEUDO.test(pseudoNettoye)) {
+    return {
+      valide: false,
+      erreur: 'Le pseudo contient des caractères interdits.',
+    };
+  }
+
+  return { valide: true, pseudo: pseudoNettoye };
+}
+
+/**
+ * Vérifie le format d'un identifiant de session de membre.
+ * @param {unknown} sessionId
+ * @returns {boolean}
+ */
+export function estSessionValide(sessionId) {
+  return typeof sessionId === 'string' && REGEX_SESSION_ID.test(sessionId);
+}
+
 /**
  * Transforme un salon Prisma (ou une ligne SQL) en objet JSON pour l'API.
  * @param {object} salon
