@@ -12,6 +12,7 @@
     "db:validate": "prisma validate",
     "db:format": "prisma format",
     "db:pull": "node scripts/prisma-cli.js db pull",
+    "db:align": "node scripts/align-db.js",
     "db:studio": "node scripts/prisma-cli.js studio",
     "db:test": "node scripts/db-test.js"
   },
