@@ -1,15 +1,35 @@
-import { useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
 import ChatBox from '../components/ChatBox';
+import PanneauMembres from '../components/PanneauMembres';
 import YouTubePlayer from '../components/YouTubePlayer';
 import { useVideoSync } from '../hooks/useVideoSync';
+import { getSalon } from '../services/salons';
 
 export default function Video() {
   const [searchParams] = useSearchParams();
-  const roomId = searchParams.get('room') || 'salon-test';
+  const roomId = (searchParams.get('room') || 'salon-test').toUpperCase();
 
   const [lienVideo, setLienVideo] = useState('');
-  const { socket, estConnecte, etatVideo, erreur, chargerVideo } = useVideoSync(roomId);
+  const [salon, setSalon] = useState(null);
+  const { socket, estConnecte, etatVideo, erreur, exclusion, chargerVideo } =
+    useVideoSync(roomId);
+
+  useEffect(() => {
+    let annule = false;
+
+    getSalon(roomId)
+      .then((data) => {
+        if (!annule) setSalon(data.salon);
+      })
+      .catch(() => {
+        if (!annule) setSalon(null);
+      });
+
+    return () => {
+      annule = true;
+    };
+  }, [roomId]);
 
   function handleSubmit(event) {
     event.preventDefault();
@@ -18,13 +38,39 @@ export default function Video() {
     }
   }
 
+  if (exclusion) {
+    return (
+      <div className="w3-container w3-padding-64 salon-page">
+        <div className="card-dark w3-padding-32 w3-round w3-center">
+          <h2>
+            {exclusion === 'banni'
+              ? 'TU AS ÉTÉ BANNI'
+              : 'TU AS ÉTÉ EXPULSÉ'}
+          </h2>
+
+          <p className="salon-erreur">
+            {exclusion === 'banni'
+              ? "Le créateur de ce salon t'a banni. Tu ne peux plus le rejoindre."
+              : "Le créateur de ce salon t'a expulsé. Tu peux le rejoindre à nouveau si l'accès est ouvert."}
+          </p>
+
+          <Link to="/" className="w3-button w3-round btn-blaze">
+            Retour à l'accueil
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="w3-row-padding w3-margin">
       {/* --- COLONNE VIDÉO --- */}
       <div className="w3-twothird w3-padding-16 home-col">
         <div className="card-dark w3-padding home-card-inner">
           <div className="jw-video-header w3-padding-small">
-            <h4 className="jw-video-title">SALON : {roomId}</h4>
+            <h4 className="jw-video-title">
+              SALON : {salon ? salon.nom : roomId}
+            </h4>
             <span className={`jw-status-badge ${estConnecte ? 'jw-status-online' : 'jw-status-offline'}`}>
               {estConnecte ? 'Synchronisé' : 'Déconnecté'}
             </span>
@@ -55,6 +101,12 @@ export default function Video() {
       <div className="w3-third w3-padding-16 home-col">
         <div className="card-dark w3-padding home-card-inner">
           <ChatBox socket={socket} roomId={roomId} estConnecte={estConnecte} />
+
+          {salon && salon.est_createur && (
+            <div className="moderation-bloc">
+              <PanneauMembres code={roomId} actifSocket />
+            </div>
+          )}
         </div>
       </div>
     </div>

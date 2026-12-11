@@ -19,6 +19,7 @@ model Compte {
   messages    Message[]
   historiques Historique[]
   membres     MembreSalon[]
+  bannissements Bannissement[]
 
   @@map("compte")
 }
@@ -35,6 +36,7 @@ model Salon {
   videos   Video[]
   messages Message[]
   membres  MembreSalon[]
+  bannissements Bannissement[]
 
   @@map("salon")
 }
@@ -54,6 +56,20 @@ model MembreSalon {
   @@unique([idSalon, sessionId], map: "uq_membre_salon_session")
   @@index([idCompte], map: "idx_membre_salon_compte")
   @@map("membre_salon")
+}
+
+model Bannissement {
+  idBannissement Int      @id @default(autoincrement()) @map("id_bannissement")
+  idSalon        Int      @map("id_salon")
+  idCompte       Int?     @map("id_compte")
+  sessionId      String?  @map("session_id") @db.VarChar(64)
+  pseudo         String   @db.VarChar(16)
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  salon  Salon   @relation(fields: [idSalon], references: [idSalon], onDelete: Cascade, onUpdate: NoAction, map: "fk_bannissement_salon")
+  compte Compte? @relation(fields: [idCompte], references: [idCompte], onDelete: Cascade, onUpdate: NoAction, map: "fk_bannissement_compte")
+
+  @@map("bannissement")
 }
 
 model Video {

@@ -54,3 +54,28 @@ export function rejoindreSalon(code, { pseudo, sessionId } = {}) {
     body: JSON.stringify({ pseudo, sessionId }),
   });
 }
+
+export function listerMembres(code) {
+  return requete(`/api/salons/${encodeURIComponent(code)}/membres`);
+}
+
+export function expulserMembre(code, idMembre) {
+  return requete(
+    `/api/salons/${encodeURIComponent(code)}/membres/${idMembre}/expulser`,
+    { method: 'POST' }
+  );
+}
+
+export function bannirMembre(code, idMembre) {
+  return requete(
+    `/api/salons/${encodeURIComponent(code)}/membres/${idMembre}/bannir`,
+    { method: 'POST' }
+  );
+}
+
+export function debannirMembre(code, idBannissement) {
+  return requete(
+    `/api/salons/${encodeURIComponent(code)}/bannis/${idBannissement}`,
+    { method: 'DELETE' }
+  );
+}

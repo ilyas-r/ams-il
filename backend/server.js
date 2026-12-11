@@ -5,6 +5,7 @@ import http from 'node:http';
 import { Server } from 'socket.io';
 import { initVideoSync } from './sockets/videoSync.js';
 import { initChat } from './sockets/chat.js';
+import { initPresence, listerSessionsEnLigne, deconnecterMembre } from './sockets/presence.js';
 import bcrypt from 'bcryptjs';
 import cors from 'cors';
 import jwt from 'jsonwebtoken';
@@ -36,6 +37,7 @@ const io = new Server(serveur, {
   },
 });
 
+initPresence(io);
 initVideoSync(io);
 initChat(io);
 
@@ -318,10 +320,13 @@ app.get('/api/salons/:code', async (req, res) => {
       return res.status(404).json({ erreur: "Ce salon n'existe pas." });
     }
 
+    const idCompte = lireIdCompteOptionnel(req);
+
     return res.json({
       salon: {
         ...formaterSalon(salon),
         createur_pseudo: salon.compte.pseudo,
+        est_createur: idCompte !== null && idCompte === salon.idCompte,
       },
     });
 
@@ -394,6 +399,23 @@ app.post('/api/salons/:code/rejoindre', async (req, res) => {
       return res.status(403).json({ erreur: 'Ce salon est fermé.' });
     }
 
+    const filtreCompte = idCompte === null || idCompte === undefined
+      ? []
+      : [{ idCompte }];
+
+    const bannissement = await prisma.bannissement.findFirst({
+      where: {
+        idSalon: salon.idSalon,
+        OR: [{ sessionId }, ...filtreCompte],
+      },
+    });
+
+    if (bannissement) {
+      return res.status(403).json({
+        erreur: 'Tu as été banni de ce salon.',
+      });
+    }
+
     const membre = await prisma.membreSalon.upsert({
       where: {
         idSalon_sessionId: {
@@ -432,6 +454,223 @@ app.post('/api/salons/:code/rejoindre', async (req, res) => {
 
     return res.status(500).json({
       erreur: 'Impossible de rejoindre le salon.'
+    });
+  }
+});
+
+// Charge un salon par son code et vérifie que l'appelant en est le créateur.
+// Répond elle-même en cas d'erreur et renvoie null.
+async function chargerSalonCreateur(req, res) {
+  const code = String(req.params.code || '').trim().toUpperCase();
+
+  if (code === '') {
+    res.status(400).json({ erreur: 'Code de salon invalide.' });
+    return null;
+  }
+
+  const salon = await prisma.salon.findUnique({ where: { code } });
+
+  if (!salon) {
+    res.status(404).json({ erreur: "Ce salon n'existe pas." });
+    return null;
+  }
+
+  if (salon.idCompte !== req.id_compte) {
+    res.status(403).json({
+      erreur: 'Seul le créateur du salon peut modérer les membres.',
+    });
+    return null;
+  }
+
+  return salon;
+}
+
+// Charge un membre d'un salon que le créateur a le droit de modérer.
+async function chargerMembreModerable(req, res) {
+  const salon = await chargerSalonCreateur(req, res);
+  if (!salon) return null;
+
+  const idMembre = Number(req.params.idMembre);
+
+  if (!Number.isInteger(idMembre) || idMembre <= 0) {
+    res.status(400).json({ erreur: 'Membre invalide.' });
+    return null;
+  }
+
+  const membre = await prisma.membreSalon.findFirst({
+    where: { idMembre, idSalon: salon.idSalon },
+  });
+
+  if (!membre) {
+    res.status(404).json({ erreur: "Ce membre n'est pas dans ce salon." });
+    return null;
+  }
+
+  if (membre.idCompte !== null && membre.idCompte === salon.idCompte) {
+    res.status(400).json({
+      erreur: 'Tu ne peux pas modérer ton propre compte.',
+    });
+    return null;
+  }
+
+  return { salon, membre };
+}
+
+// Liste des membres d'un salon (réservée au créateur).
+app.get('/api/salons/:code/membres', verifierToken, async (req, res) => {
+  try {
+    const salon = await chargerSalonCreateur(req, res);
+    if (!salon) return;
+
+    const [membres, bannissements] = await Promise.all([
+      prisma.membreSalon.findMany({
+        where: { idSalon: salon.idSalon },
+        orderBy: { createdAt: 'asc' },
+      }),
+      prisma.bannissement.findMany({
+        where: { idSalon: salon.idSalon },
+        orderBy: { createdAt: 'desc' },
+      }),
+    ]);
+
+    const enLigne = new Set(listerSessionsEnLigne(salon.code));
+
+    return res.json({
+      membres: membres.map((membre) => ({
+        id_membre: membre.idMembre,
+        pseudo: membre.pseudo,
+        id_compte: membre.idCompte,
+        session_id: membre.sessionId,
+        est_createur:
+          membre.idCompte !== null && membre.idCompte === salon.idCompte,
+        en_ligne: enLigne.has(membre.sessionId),
+        created_at: membre.createdAt,
+      })),
+      bannis: bannissements.map((bannissement) => ({
+        id_bannissement: bannissement.idBannissement,
+        pseudo: bannissement.pseudo,
+        id_compte: bannissement.idCompte,
+        session_id: bannissement.sessionId,
+        created_at: bannissement.createdAt,
+      })),
+    });
+
+  } catch (err) {
+    console.error('[membres salon]', err.message);
+
+    return res.status(500).json({
+      erreur: 'Impossible de récupérer les membres du salon.'
+    });
+  }
+});
+
+// Expulser un membre : il sort du salon mais peut revenir.
+app.post('/api/salons/:code/membres/:idMembre/expulser', verifierToken, async (req, res) => {
+  try {
+    const contexte = await chargerMembreModerable(req, res);
+    if (!contexte) return;
+
+    const { salon, membre } = contexte;
+
+    await prisma.membreSalon.delete({ where: { idMembre: membre.idMembre } });
+
+    await deconnecterMembre(io, salon.code, membre.sessionId, 'salon:expulse');
+
+    return res.json({
+      message: `${membre.pseudo} a été expulsé du salon.`,
+      id_membre: membre.idMembre,
+    });
+
+  } catch (err) {
+    console.error('[expulsion membre]', err.message);
+
+    return res.status(500).json({
+      erreur: "Impossible d'expulser ce membre."
+    });
+  }
+});
+
+// Bannir un membre : il est expulsé et ne peut plus revenir.
+app.post('/api/salons/:code/membres/:idMembre/bannir', verifierToken, async (req, res) => {
+  try {
+    const contexte = await chargerMembreModerable(req, res);
+    if (!contexte) return;
+
+    const { salon, membre } = contexte;
+
+    const filtreCompte = membre.idCompte === null
+      ? []
+      : [{ idCompte: membre.idCompte }];
+
+    const dejaBanni = await prisma.bannissement.findFirst({
+      where: {
+        idSalon: salon.idSalon,
+        OR: [{ sessionId: membre.sessionId }, ...filtreCompte],
+      },
+    });
+
+    if (!dejaBanni) {
+      await prisma.bannissement.create({
+        data: {
+          idSalon: salon.idSalon,
+          idCompte: membre.idCompte,
+          sessionId: membre.sessionId,
+          pseudo: membre.pseudo,
+        },
+      });
+    }
+
+    await prisma.membreSalon.delete({ where: { idMembre: membre.idMembre } });
+
+    await deconnecterMembre(io, salon.code, membre.sessionId, 'salon:banni');
+
+    return res.json({
+      message: `${membre.pseudo} a été banni du salon.`,
+      id_membre: membre.idMembre,
+    });
+
+  } catch (err) {
+    console.error('[bannissement membre]', err.message);
+
+    return res.status(500).json({
+      erreur: 'Impossible de bannir ce membre.'
+    });
+  }
+});
+
+// Lever un bannissement.
+app.delete('/api/salons/:code/bannis/:idBannissement', verifierToken, async (req, res) => {
+  try {
+    const salon = await chargerSalonCreateur(req, res);
+    if (!salon) return;
+
+    const idBannissement = Number(req.params.idBannissement);
+
+    if (!Number.isInteger(idBannissement) || idBannissement <= 0) {
+      return res.status(400).json({ erreur: 'Bannissement invalide.' });
+    }
+
+    const bannissement = await prisma.bannissement.findFirst({
+      where: { idBannissement, idSalon: salon.idSalon },
+    });
+
+    if (!bannissement) {
+      return res.status(404).json({ erreur: 'Bannissement introuvable.' });
+    }
+
+    await prisma.bannissement.delete({
+      where: { idBannissement: bannissement.idBannissement },
+    });
+
+    return res.json({
+      message: `${bannissement.pseudo} peut de nouveau rejoindre le salon.`,
+    });
+
+  } catch (err) {
+    console.error('[levée bannissement]', err.message);
+
+    return res.status(500).json({
+      erreur: 'Impossible de lever ce bannissement.'
     });
   }
 });

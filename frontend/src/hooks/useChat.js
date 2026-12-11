@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { obtenirSessionId } from '../services/session';
 
 const LONGUEUR_MAX_MESSAGE = 500;
 const DELAI_ANTISPAM_MS = 3000;
@@ -24,9 +25,10 @@ export function useChat(socket, roomId) {
   const dernierEnvoiRef = useRef(0);
 
   useEffect(() => {
+    const sessionId = obtenirSessionId();
+
     function rejoindreChat() {
-      const pseudo = recupererPseudoLocal();
-      socket.emit('chat:join', { roomId, pseudo });
+      socket.emit('chat:join', { roomId, sessionId });
     }
 
     function onHistory(listeMessages) {

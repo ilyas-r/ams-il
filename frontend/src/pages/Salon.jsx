@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { getSalon } from '../services/salons';
 import RejoindreSalon from '../components/RejoindreSalon';
+import PanneauMembres from '../components/PanneauMembres';
 
 export default function Salon() {
   const { code } = useParams();
@@ -127,6 +128,12 @@ export default function Salon() {
           Mes salons
         </Link>
       </div>
+
+      {salon.est_createur && (
+        <div className="card-dark w3-padding-32 w3-round w3-margin-top">
+          <PanneauMembres code={salon.code} />
+        </div>
+      )}
     </div>
   );
 }
