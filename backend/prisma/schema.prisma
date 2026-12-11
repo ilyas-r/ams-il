@@ -1,0 +1,113 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Compte {
+  idCompte     Int      @id @default(autoincrement()) @map("id_compte")
+  username     String   @unique @db.VarChar(16)
+  pseudo       String   @db.VarChar(16)
+  passwordHash String   @map("password_hash")
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt    DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  salons      Salon[]
+  messages    Message[]
+  historiques Historique[]
+  membres     MembreSalon[]
+  bannissements Bannissement[]
+
+  @@map("compte")
+}
+
+model Salon {
+  idSalon   Int      @id @default(autoincrement()) @map("id_salon")
+  idCompte  Int      @map("id_compte")
+  nom       String   @db.VarChar(60)
+  code      String   @unique @db.VarChar(8)
+  status    Int      @default(1) @db.SmallInt
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  compte   Compte        @relation(fields: [idCompte], references: [idCompte], onDelete: Cascade, onUpdate: NoAction, map: "fk_salon_compte")
+  videos   Video[]
+  messages Message[]
+  membres  MembreSalon[]
+  bannissements Bannissement[]
+
+  @@map("salon")
+}
+
+model MembreSalon {
+  idMembre  Int      @id @default(autoincrement()) @map("id_membre")
+  idSalon   Int      @map("id_salon")
+  idCompte  Int?     @map("id_compte")
+  pseudo    String   @db.VarChar(16)
+  sessionId String   @map("session_id") @db.VarChar(64)
+  socketId  String?  @map("socket_id") @db.VarChar(64)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  salon  Salon   @relation(fields: [idSalon], references: [idSalon], onDelete: Cascade, onUpdate: NoAction, map: "fk_membre_salon_salon")
+  compte Compte? @relation(fields: [idCompte], references: [idCompte], onDelete: Cascade, onUpdate: NoAction, map: "fk_membre_salon_compte")
+
+  @@unique([idSalon, sessionId], map: "uq_membre_salon_session")
+  @@index([idCompte], map: "idx_membre_salon_compte")
+  @@map("membre_salon")
+}
+
+model Bannissement {
+  idBannissement Int      @id @default(autoincrement()) @map("id_bannissement")
+  idSalon        Int      @map("id_salon")
+  idCompte       Int?     @map("id_compte")
+  sessionId      String?  @map("session_id") @db.VarChar(64)
+  pseudo         String   @db.VarChar(16)
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  salon  Salon   @relation(fields: [idSalon], references: [idSalon], onDelete: Cascade, onUpdate: NoAction, map: "fk_bannissement_salon")
+  compte Compte? @relation(fields: [idCompte], references: [idCompte], onDelete: Cascade, onUpdate: NoAction, map: "fk_bannissement_compte")
+
+  @@map("bannissement")
+}
+
+model Video {
+  idVideo Int    @id @default(autoincrement()) @map("id_video")
+  idSalon Int    @map("id_salon")
+  url     String
+  rang    Int
+
+  salon       Salon        @relation(fields: [idSalon], references: [idSalon], onDelete: Cascade, onUpdate: NoAction, map: "fk_video_salon")
+  historiques Historique[]
+
+  @@unique([idSalon, rang], map: "uq_video_salon_rang")
+  @@map("video")
+}
+
+model Message {
+  idMessage Int      @id @default(autoincrement()) @map("id_message")
+  idSalon   Int      @map("id_salon")
+  idCompte  Int?     @map("id_compte")
+  contenu   String
+  sentAt    DateTime @default(now()) @map("sent_at") @db.Timestamptz(6)
+
+  salon  Salon   @relation(fields: [idSalon], references: [idSalon], onDelete: Cascade, onUpdate: NoAction, map: "fk_message_salon")
+  compte Compte? @relation(fields: [idCompte], references: [idCompte], onDelete: SetNull, onUpdate: NoAction, map: "fk_message_compte")
+
+  @@index([idSalon, sentAt(sort: Desc)], map: "idx_message_salon_date")
+  @@map("message")
+}
+
+model Historique {
+  idHistorique Int      @id @default(autoincrement()) @map("id_historique")
+  idCompte     Int      @map("id_compte")
+  idVideo      Int?     @map("id_video")
+  videoUrl     String   @map("video_url")
+  watchedAt    DateTime @default(now()) @map("watched_at") @db.Timestamptz(6)
+
+  compte Compte @relation(fields: [idCompte], references: [idCompte], onDelete: Cascade, onUpdate: NoAction, map: "fk_historique_compte")
+  video  Video? @relation(fields: [idVideo], references: [idVideo], onDelete: SetNull, onUpdate: NoAction, map: "fk_historique_video")
+
+  @@map("historique")
+}

@@ -1,3 +1,5 @@
+import { rejoindreSalon } from './presence.js';
+
 const messagesParSalon = {};
 const dernierEnvoiParSocket = {};
 
@@ -9,19 +11,6 @@ function genererPseudoInvite() {
   return `Invité-${numero}`;
 }
 
-function validerPseudo(pseudo) {
-  if (typeof pseudo !== 'string') {
-    return genererPseudoInvite();
-  }
-
-  const propre = pseudo.trim();
-  if (propre.length < 1 || propre.length > 16) {
-    return genererPseudoInvite();
-  }
-
-  return propre;
-}
-
 function nettoyerChatSiVide(io, idSalon) {
   const membres = io.sockets.adapter.rooms.get(idSalon);
   if (!membres || membres.size === 0) {
@@ -31,14 +20,21 @@ function nettoyerChatSiVide(io, idSalon) {
 
 export function initChat(io) {
   io.on('connection', (socket) => {
-    socket.on('chat:join', (data) => {
-      const roomId = data ? data.roomId : '';
-      if (typeof roomId !== 'string' || roomId.trim() === '') return;
+    socket.on('chat:join', async (data) => {
+      const donnees = typeof data === 'string'
+        ? { roomId: data }
+        : (data || {});
 
-      const idSalon = roomId.trim();
-      const pseudo = validerPseudo(data ? data.pseudo : null);
+      const acces = await rejoindreSalon(io, socket, donnees);
 
-      socket.join(idSalon);
+      if (!acces.ok) {
+        socket.emit('chat:error', { message: acces.erreur });
+        return;
+      }
+
+      const idSalon = acces.code;
+      const pseudo = acces.pseudo || genererPseudoInvite();
+
       socket.data.chatRoomId = idSalon;
       socket.data.pseudo = pseudo;
 
@@ -52,7 +48,7 @@ export function initChat(io) {
 
     socket.on('chat:send', (data) => {
       const idSalon = socket.data.chatRoomId;
-      if (!idSalon) return;
+      if (!idSalon || !socket.rooms.has(idSalon)) return;
 
       const texteBrut = data && typeof data.contenu === 'string' ? data.contenu : '';
       const contenu = texteBrut.trim();

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { socket } from '../services/socket';
+import { obtenirSessionId } from '../services/session';
 import { extraireIdYoutube } from '../utils/youtube';
 
 // Gère la connexion Socket.io et l'état de la vidéo synchronisée pour un salon.
@@ -7,11 +8,15 @@ export function useVideoSync(roomId) {
   const [estConnecte, setEstConnecte] = useState(socket.connected);
   const [etatVideo, setEtatVideo] = useState(null);
   const [erreur, setErreur] = useState('');
+  // 'expulse' ou 'banni' : le créateur a retiré l'utilisateur du salon.
+  const [exclusion, setExclusion] = useState(null);
 
   useEffect(() => {
+    const sessionId = obtenirSessionId();
+
     function onConnect() {
       setEstConnecte(true);
-      socket.emit('room:join', roomId);
+      socket.emit('room:join', { roomId, sessionId });
     }
 
     function onDisconnect() {
@@ -27,10 +32,27 @@ export function useVideoSync(roomId) {
       setErreur(data.message || 'Erreur lors du chargement de la vidéo.');
     }
 
+    function onRefuse(data) {
+      setErreur((data && data.message) || "Impossible d'entrer dans ce salon.");
+    }
+
+    function onExpulse() {
+      setExclusion('expulse');
+      socket.disconnect();
+    }
+
+    function onBanni() {
+      setExclusion('banni');
+      socket.disconnect();
+    }
+
     socket.on('connect', onConnect);
     socket.on('disconnect', onDisconnect);
     socket.on('video:state', onVideoState);
     socket.on('video:error', onVideoError);
+    socket.on('salon:refuse', onRefuse);
+    socket.on('salon:expulse', onExpulse);
+    socket.on('salon:banni', onBanni);
 
     socket.connect();
 
@@ -39,6 +61,9 @@ export function useVideoSync(roomId) {
       socket.off('disconnect', onDisconnect);
       socket.off('video:state', onVideoState);
       socket.off('video:error', onVideoError);
+      socket.off('salon:refuse', onRefuse);
+      socket.off('salon:expulse', onExpulse);
+      socket.off('salon:banni', onBanni);
       socket.disconnect();
     };
   }, [roomId]);
@@ -60,6 +85,7 @@ export function useVideoSync(roomId) {
     estConnecte,
     etatVideo,
     erreur,
+    exclusion,
     chargerVideo,
   };
 }
