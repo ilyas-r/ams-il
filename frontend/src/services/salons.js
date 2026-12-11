@@ -55,8 +55,14 @@ export function rejoindreSalon(code, { pseudo, sessionId } = {}) {
   });
 }
 
-export function listerMembres(code) {
-  return requete(`/api/salons/${encodeURIComponent(code)}/membres`);
+export function listerMembres(code, sessionId) {
+  const parametre = sessionId
+    ? `?sessionId=${encodeURIComponent(sessionId)}`
+    : '';
+
+  return requete(
+    `/api/salons/${encodeURIComponent(code)}/membres${parametre}`
+  );
 }
 
 export function expulserMembre(code, idMembre) {

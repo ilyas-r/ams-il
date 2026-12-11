@@ -5,22 +5,25 @@ import {
   bannirMembre,
   debannirMembre,
 } from '../services/salons';
+import { obtenirSessionId } from '../services/session';
 import { socket } from '../services/socket';
 
-// Panneau de modération réservé au créateur du salon.
-// Affiche les membres connectés et permet de les expulser ou de les bannir.
+// Liste des membres d'un salon.
+// Les boutons Expulser / Bannir ne sont affichés qu'au créateur.
 export default function PanneauMembres({ code, actifSocket = false }) {
   const [membres, setMembres] = useState([]);
   const [bannis, setBannis] = useState([]);
+  const [peutModerer, setPeutModerer] = useState(false);
   const [erreur, setErreur] = useState('');
   const [chargement, setChargement] = useState(true);
   const [actionEnCours, setActionEnCours] = useState(null);
 
   const charger = useCallback(async () => {
     try {
-      const data = await listerMembres(code);
+      const data = await listerMembres(code, obtenirSessionId());
       setMembres(data.membres || []);
       setBannis(data.bannis || []);
+      setPeutModerer(!!data.peut_moderer);
       setErreur('');
     } catch (err) {
       setErreur(err.message);
@@ -34,10 +37,11 @@ export default function PanneauMembres({ code, actifSocket = false }) {
 
     async function chargerInitial() {
       try {
-        const data = await listerMembres(code);
+        const data = await listerMembres(code, obtenirSessionId());
         if (annule) return;
         setMembres(data.membres || []);
         setBannis(data.bannis || []);
+        setPeutModerer(!!data.peut_moderer);
         setErreur('');
       } catch (err) {
         if (!annule) setErreur(err.message);
@@ -130,6 +134,11 @@ export default function PanneauMembres({ code, actifSocket = false }) {
         Membres <span className="moderation-compte">{membres.length}</span>
       </h3>
 
+      {peutModerer && (
+        <p className="moderation-aide">
+          Tu es le créateur : tu peux expulser ou bannir un membre.
+        </p>      )}
+
       {membres.length === 0 ? (
         <p className="salon-vide">Personne n'a encore rejoint ce salon.</p>
       ) : (
@@ -152,23 +161,25 @@ export default function PanneauMembres({ code, actifSocket = false }) {
                 )}
               </div>
 
-              {!membre.est_createur && (
+              {peutModerer && !membre.est_createur && (
                 <div className="moderation-actions">
                   <button
                     type="button"
                     className="w3-button w3-round w3-small moderation-btn"
                     onClick={() => moderer(membre, 'expulser')}
                     disabled={actionEnCours === membre.id_membre}
+                    title="Expulser (kick) : peut revenir"
                   >
-                    Expulser
+                    Kick
                   </button>
                   <button
                     type="button"
                     className="w3-button w3-round w3-small moderation-btn-danger"
                     onClick={() => moderer(membre, 'bannir')}
                     disabled={actionEnCours === membre.id_membre}
+                    title="Bannir : ne peut plus revenir"
                   >
-                    Bannir
+                    Ban
                   </button>
                 </div>
               )}
@@ -177,7 +188,7 @@ export default function PanneauMembres({ code, actifSocket = false }) {
         </ul>
       )}
 
-      {bannis.length > 0 && (
+      {peutModerer && bannis.length > 0 && (
         <>
           <h3 className="moderation-titre moderation-titre-bannis">
             Bannis <span className="moderation-compte">{bannis.length}</span>

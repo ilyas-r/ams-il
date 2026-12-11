@@ -587,6 +587,12 @@ label {
   margin-top: 22px;
 }
 
+.moderation-aide {
+  color: var(--text-muted);
+  font-size: 13px;
+  margin: -4px 0 12px;
+}
+
 .moderation-compte {
   font-size: 13px;
   color: var(--text-muted);

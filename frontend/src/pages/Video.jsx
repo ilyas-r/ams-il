@@ -102,7 +102,7 @@ export default function Video() {
         <div className="card-dark w3-padding home-card-inner">
           <ChatBox socket={socket} roomId={roomId} estConnecte={estConnecte} />
 
-          {salon && salon.est_createur && (
+          {!!localStorage.getItem('token') && (
             <div className="moderation-bloc">
               <PanneauMembres code={roomId} actifSocket />
             </div>

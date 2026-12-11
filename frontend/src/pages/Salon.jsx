@@ -129,7 +129,7 @@ export default function Salon() {
         </Link>
       </div>
 
-      {salon.est_createur && (
+      {!!localStorage.getItem('token') && (
         <div className="card-dark w3-padding-32 w3-round w3-margin-top">
           <PanneauMembres code={salon.code} />
         </div>

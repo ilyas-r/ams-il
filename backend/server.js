@@ -516,26 +516,72 @@ async function chargerMembreModerable(req, res) {
   return { salon, membre };
 }
 
-// Liste des membres d'un salon (réservée au créateur).
+// Charge un salon par son code et vérifie que l'appelant y a accès
+// (créateur ou membre). Répond elle-même en cas d'erreur et renvoie null.
+async function chargerSalonMembre(req, res) {
+  const code = String(req.params.code || '').trim().toUpperCase();
+
+  if (code === '') {
+    res.status(400).json({ erreur: 'Code de salon invalide.' });
+    return null;
+  }
+
+  const salon = await prisma.salon.findUnique({ where: { code } });
+
+  if (!salon) {
+    res.status(404).json({ erreur: "Ce salon n'existe pas." });
+    return null;
+  }
+
+  if (salon.idCompte === req.id_compte) {
+    return salon;
+  }
+
+  const sessionId = String(req.query.sessionId || '').trim();
+
+  const membre = sessionId === ''
+    ? null
+    : await prisma.membreSalon.findFirst({
+        where: { idSalon: salon.idSalon, sessionId },
+      });
+
+  if (!membre) {
+    res.status(403).json({
+      erreur: 'Tu dois faire partie de ce salon pour voir ses membres.',
+    });
+    return null;
+  }
+
+  return salon;
+}
+
+// Liste des membres d'un salon.
+// Visible par le créateur et les membres ; les boutons de modération
+// ne sont renvoyés que pour le créateur (peut_moderer).
 app.get('/api/salons/:code/membres', verifierToken, async (req, res) => {
   try {
-    const salon = await chargerSalonCreateur(req, res);
+    const salon = await chargerSalonMembre(req, res);
     if (!salon) return;
+
+    const peutModerer = salon.idCompte === req.id_compte;
 
     const [membres, bannissements] = await Promise.all([
       prisma.membreSalon.findMany({
         where: { idSalon: salon.idSalon },
         orderBy: { createdAt: 'asc' },
       }),
-      prisma.bannissement.findMany({
-        where: { idSalon: salon.idSalon },
-        orderBy: { createdAt: 'desc' },
-      }),
+      peutModerer
+        ? prisma.bannissement.findMany({
+            where: { idSalon: salon.idSalon },
+            orderBy: { createdAt: 'desc' },
+          })
+        : Promise.resolve([]),
     ]);
 
     const enLigne = new Set(listerSessionsEnLigne(salon.code));
 
     return res.json({
+      peut_moderer: peutModerer,
       membres: membres.map((membre) => ({
         id_membre: membre.idMembre,
         pseudo: membre.pseudo,
