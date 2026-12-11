@@ -10,11 +10,10 @@ export default function ConnexionReussie() {
 
         <p>Bienvenue ! Tu es maintenant connecté à ton compte.</p>
 
-        <div className="w3-container w3-padding-16">
-
+        <div className="w3-container w3-margin-top jw-actions-row">
           <Link
             to="/"
-            className="w3-button w3-round w3-margin-bottom btn-blaze"
+            className="w3-button w3-round btn-blaze"
           >
             Retour à l'accueil
           </Link>
@@ -25,7 +24,6 @@ export default function ConnexionReussie() {
           >
             Modifier mon compte
           </Link>
-
         </div>
 
       </div>

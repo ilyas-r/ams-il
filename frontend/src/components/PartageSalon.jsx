@@ -1,6 +1,6 @@
 import { useState } from 'react';
 
-export default function PartageSalon({roomId}) {
+export default function PartageSalon() {
     const [copie, setCopie] = useState(false);
 
     const lienSalon = window.location.href;
@@ -19,7 +19,7 @@ export default function PartageSalon({roomId}) {
         }
     }
 
-    async function partagerIntagram() {
+    async function partagerInstagram() {
         await copierLien();
         window.open('https://www.instagram.com/', '_blank', 'noopener,noreferrer');
     }

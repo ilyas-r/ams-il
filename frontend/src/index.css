@@ -519,3 +519,11 @@ label {
   color: var(--blaze-yellow) !important;
   background-color: #2a2a2a !important;
 }
+
+.jw-actions-row {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}

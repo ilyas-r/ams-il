@@ -8,7 +8,7 @@ export default function InscriptionReussie() {
 
         <p>Ton compte a bien été créé. Bienvenue !</p>
 
-        <Link to="/" className="w3-button w3-round">
+        <Link to="/" className="w3-button w3-round w3-margin-top btn-blaze">
           Retour à l'accueil
         </Link>
       </div>
