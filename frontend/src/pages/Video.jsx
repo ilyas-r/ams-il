@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
+import ChatBox from '../components/ChatBox';
 import YouTubePlayer from '../components/YouTubePlayer';
 import { useVideoSync } from '../hooks/useVideoSync';
 
@@ -53,19 +54,7 @@ export default function Video() {
       {/* --- COLONNE CHAT --- */}
       <div className="w3-third w3-padding-16 home-col">
         <div className="card-dark w3-padding home-card-inner">
-          <div className="w3-margin w3-round-large w3-center">
-            <h4>CHAT</h4>
-          </div>
-
-          <div className="jw-chatbox">
-            <p className="jw-chatbox-text w3-card w3-round w3-padding w3-margin-bottom" style={{ backgroundColor: 'rgba(255,255,255,0.05)' }}>
-              <b>Ilyes :</b> la video est trop mais nanananananannanannananannananananananan
-            </p>
-
-            <p className="jw-chatbox-text w3-card w3-round w3-padding w3-margin-bottom" style={{ backgroundColor: 'rgba(255,255,255,0.05)' }}>
-              <b>Ilyes :</b> la video est trop mais nanananananananananan
-            </p>
-          </div>
+          <ChatBox socket={socket} roomId={roomId} estConnecte={estConnecte} />
         </div>
       </div>
     </div>

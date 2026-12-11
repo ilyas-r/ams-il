@@ -72,6 +72,7 @@ export default function Header() {
 
         <Link to="/" className="w3-button w3-hover-none nav-link">Accueil</Link>
         <Link to="/video" className="w3-button w3-hover-none nav-link">video</Link>
+        <Link to="/support" className="w3-button w3-hover-none nav-link">Support</Link>
 
       </div>
 
@@ -83,7 +84,6 @@ export default function Header() {
 
       {isMenuOpen && (
         <div className="w3-bar-block w3-hide-large w3-hide-medium header-mobile-menu">
-
           {connecte ? (
             <>
               <div className="w3-bar-item nav-link">
@@ -115,6 +115,9 @@ export default function Header() {
           </Link>
           <Link to="/video" onClick={() => setIsMenuOpen(false)} className="w3-bar-item w3-button w3-padding-16 nav-link">
             video
+          </Link>
+          <Link to="/support" onClick={() => setIsMenuOpen(false)} className="w3-bar-item w3-button w3-padding-16 nav-link">
+            Support
           </Link>
         </div>
       )}

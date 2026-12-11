@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import { useNavigate } from 'react-router-dom';
 import { useState } from 'react';
 
@@ -48,9 +49,8 @@ export default function Login() {
 
         <div className="w3-container w3-center">
           <h2>CONNEXION</h2>
-          <p className="login-subtitle">
-            Entrez vos identifiants pour continuer
-          </p>
+          <p className="login-subtitle">Entrez vos identifiants pour continuer</p>
+          <Link to="/inscription" className="w3-button w3-hover-none nav-link">Je n'ai pas encore de compte</Link>
         </div>
 
         <div className="w3-container">

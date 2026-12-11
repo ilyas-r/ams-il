@@ -1,9 +1,10 @@
 import 'dotenv/config';
 import express from 'express';
-import { pool, testerConnexion } from './db.js';
+import { prisma, testerConnexion, fermerConnexion } from './prisma.js';
 import http from 'node:http';
 import { Server } from 'socket.io';
 import { initVideoSync } from './sockets/videoSync.js';
+import { initChat } from './sockets/chat.js';
 import bcrypt from 'bcryptjs';
 import cors from 'cors';
 import jwt from 'jsonwebtoken';
@@ -34,6 +35,7 @@ const io = new Server(serveur, {
 });
 
 initVideoSync(io);
+initChat(io);
 
 
  // Vérification du JWT
@@ -68,20 +70,26 @@ function verifierToken(req, res, next) {
  // Récupération du profil de l'utilisateur connecté
 app.get('/api/profil', verifierToken, async (req, res) => {
   try {
-    const { rows } = await pool.query(
-      `SELECT id_compte, username, pseudo
-       FROM compte
-       WHERE id_compte = $1`,
-      [req.id_compte]
-    );
+    const utilisateur = await prisma.compte.findUnique({
+      where: { idCompte: req.id_compte },
+      select: {
+        idCompte: true,
+        username: true,
+        pseudo: true,
+      },
+    });
 
-    if (rows.length === 0) {
+    if (!utilisateur) {
       return res.status(404).json({
         erreur: 'Utilisateur introuvable.'
       });
     }
 
-    return res.json(rows[0]);
+    return res.json({
+      id_compte: utilisateur.idCompte,
+      username: utilisateur.username,
+      pseudo: utilisateur.pseudo,
+    });
 
   } catch (err) {
     console.error('[profil]', err.message);
@@ -121,32 +129,43 @@ app.put('/api/profil', verifierToken, async (req, res) => {
       passwordHash = await bcrypt.hash(password, 10);
     }
 
-    const { rows } = await pool.query(
-      `UPDATE compte
-       SET username = $1,
-           pseudo = $2,
-           password_hash = COALESCE($3, password_hash),
-           updated_at = NOW()
-       WHERE id_compte = $4
-       RETURNING id_compte, username, pseudo, updated_at`,
-      [username, pseudo, passwordHash, req.id_compte]
-    );
+    const donnees = { username, pseudo };
 
-    if (rows.length === 0) {
-      return res.status(404).json({
-        erreur: 'Utilisateur introuvable.'
-      });
+    if (passwordHash) {
+      donnees.passwordHash = passwordHash;
     }
+
+    const utilisateur = await prisma.compte.update({
+      where: { idCompte: req.id_compte },
+      data: donnees,
+      select: {
+        idCompte: true,
+        username: true,
+        pseudo: true,
+        updatedAt: true,
+      },
+    });
 
     return res.json({
       message: 'Profil modifié avec succès.',
-      utilisateur: rows[0]
+      utilisateur: {
+        id_compte: utilisateur.idCompte,
+        username: utilisateur.username,
+        pseudo: utilisateur.pseudo,
+        updated_at: utilisateur.updatedAt,
+      },
     });
 
   } catch (err) {
-    if (err.code === '23505') {
+    if (err.code === 'P2002') {
       return res.status(409).json({
         erreur: "Ce nom d'utilisateur est déjà utilisé."
+      });
+    }
+
+    if (err.code === 'P2025') {
+      return res.status(404).json({
+        erreur: 'Utilisateur introuvable.'
       });
     }
 
@@ -161,18 +180,18 @@ app.put('/api/profil', verifierToken, async (req, res) => {
 // Suppression du profil
 app.delete('/api/profil', verifierToken, async (req, res) => {
   try {
-    const resultat = await pool.query(
-      'DELETE FROM compte WHERE id_compte = $1 RETURNING id_compte',
-      [req.id_compte]
-    );
-
-    if (resultat.rowCount === 0) {
-      return res.status(404).json({ erreur: 'Utilisateur introuvable.' });
-    }
+    await prisma.compte.delete({
+      where: { idCompte: req.id_compte },
+      select: { idCompte: true },
+    });
 
     return res.json({ message: 'Compte supprimé avec succès.' });
 
   } catch (err) {
+    if (err.code === 'P2025') {
+      return res.status(404).json({ erreur: 'Utilisateur introuvable.' });
+    }
+
     console.error('[suppression profil]', err.message);
     return res.status(500).json({
       erreur: 'Erreur lors de la suppression du compte.'
@@ -301,7 +320,7 @@ app.get('/api/salons/:code', async (req, res) => {
 // Route de test (état du serveur et état de la base de données).
 app.get('/api/sante', async (req, res) => {
   try {
-    await pool.query('SELECT 1');
+    await prisma.$queryRaw`SELECT 1`;
     return res.json({ statut: 'ok', base: 'ok' });
   } catch (err) {
     console.error('[db]', err.message);
@@ -330,21 +349,33 @@ app.post('/api/inscription', async (req, res) => {
 
     const passwordHash = await bcrypt.hash(password, 10);
 
-    const { rows } = await pool.query(
-      `INSERT INTO compte (username, pseudo, password_hash)
-       VALUES ($1, $2, $3)
-       RETURNING id_compte, username, pseudo, created_at`,
-      [username, pseudo, passwordHash]
-    );
+    const utilisateur = await prisma.compte.create({
+      data: {
+        username,
+        pseudo,
+        passwordHash,
+      },
+      select: {
+        idCompte: true,
+        username: true,
+        pseudo: true,
+        createdAt: true,
+      },
+    });
 
     return res.status(201).json({
       message: 'Compte créé avec succès.',
-      utilisateur: rows[0]
+      utilisateur: {
+        id_compte: utilisateur.idCompte,
+        username: utilisateur.username,
+        pseudo: utilisateur.pseudo,
+        created_at: utilisateur.createdAt,
+      },
     });
 
   } catch (err) {
     // Username déjà utilisé
-    if (err.code === '23505') {
+    if (err.code === 'P2002') {
       return res.status(409).json({
         erreur: "Ce nom d'utilisateur est déjà utilisé."
       });
@@ -370,22 +401,19 @@ app.post('/api/connexion', async (req, res) => {
       });
     }
 
-    const { rows } = await pool.query(
-      `SELECT * FROM compte WHERE username = $1`,
-      [username]
-    );
+    const utilisateur = await prisma.compte.findUnique({
+      where: { username },
+    });
 
-    if (rows.length === 0) {
+    if (!utilisateur) {
       return res.status(401).json({
         erreur: 'Identifiants incorrects.'
       });
     }
 
-    const utilisateur = rows[0];
-
     const motDePasseValide = await bcrypt.compare(
       password,
-      utilisateur.password_hash
+      utilisateur.passwordHash
     );
 
     if (!motDePasseValide) {
@@ -396,7 +424,7 @@ app.post('/api/connexion', async (req, res) => {
 
     // Création du JWT
     const token = jwt.sign(
-      { id_compte: utilisateur.id_compte },
+      { id_compte: utilisateur.idCompte },
       process.env.JWT_SECRET,
       { expiresIn: '1h' }
     );
@@ -405,7 +433,7 @@ app.post('/api/connexion', async (req, res) => {
       message: 'Connexion réussie.',
       token: token,
       utilisateur: {
-        id_compte: utilisateur.id_compte,
+        id_compte: utilisateur.idCompte,
         username: utilisateur.username,
         pseudo: utilisateur.pseudo
       }
@@ -447,7 +475,7 @@ serveur.listen(PORT, async () => {
 async function arreter(signal) {
   console.log(`\nArrêt (${signal})...`);
   serveur.close();
-  await pool.end().catch(() => {});
+  await fermerConnexion().catch(() => {});
   process.exit(0);
 }
 
