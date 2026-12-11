@@ -1,0 +1,49 @@
+const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000';
+
+function jeton() {
+  return localStorage.getItem('token');
+}
+
+async function requete(chemin, options = {}) {
+  const entetes = { ...(options.headers || {}) };
+
+  if (options.body) {
+    entetes['Content-Type'] = 'application/json';
+  }
+
+  const token = jeton();
+
+  if (token) {
+    entetes.Authorization = `Bearer ${token}`;
+  }
+
+  const reponse = await fetch(`${API_URL}${chemin}`, {
+    ...options,
+    headers: entetes,
+  });
+
+  const data = await reponse.json().catch(() => ({}));
+
+  if (!reponse.ok) {
+    const erreur = new Error(data.erreur || 'Erreur serveur.');
+    erreur.status = reponse.status;
+    throw erreur;
+  }
+
+  return data;
+}
+
+export function creerSalon(nom) {
+  return requete('/api/salons', {
+    method: 'POST',
+    body: JSON.stringify({ nom }),
+  });
+}
+
+export function mesSalons() {
+  return requete('/api/salons/mine');
+}
+
+export function getSalon(code) {
+  return requete(`/api/salons/${encodeURIComponent(code)}`);
+}

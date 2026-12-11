@@ -260,6 +260,44 @@ app.get('/api/salons/mine', verifierToken, async (req, res) => {
   }
 });
 
+// Aperçu public d'un salon à partir de son code d'invitation.
+app.get('/api/salons/:code', async (req, res) => {
+  try {
+    const code = String(req.params.code || '').trim().toUpperCase();
+
+    if (code === '') {
+      return res.status(400).json({ erreur: 'Code de salon invalide.' });
+    }
+
+    const { rows } = await pool.query(
+      `SELECT s.id_salon, s.nom, s.code, s.status, s.created_at,
+              c.pseudo AS createur_pseudo
+       FROM salon s
+       JOIN compte c ON c.id_compte = s.id_compte
+       WHERE s.code = $1`,
+      [code]
+    );
+
+    if (rows.length === 0) {
+      return res.status(404).json({ erreur: "Ce salon n'existe pas." });
+    }
+
+    return res.json({
+      salon: {
+        ...formaterSalon(rows[0]),
+        createur_pseudo: rows[0].createur_pseudo,
+      },
+    });
+
+  } catch (err) {
+    console.error('[aperçu salon]', err.message);
+
+    return res.status(500).json({
+      erreur: 'Impossible de récupérer le salon.'
+    });
+  }
+});
+
 // Route de test (état du serveur et état de la base de données).
 app.get('/api/sante', async (req, res) => {
   try {

@@ -56,6 +56,9 @@ export default function Header() {
             <Link to="/modifier-profil" className="w3-button w3-hover-none nav-link">
               Mon profil
             </Link>
+            <Link to="/mes-salons" className="w3-button w3-hover-none nav-link">
+              Mes salons
+            </Link>
             <button onClick={deconnecter} className="w3-button w3-hover-none nav-link">
               Déconnexion
             </button>
@@ -88,6 +91,9 @@ export default function Header() {
               </div>
               <Link to="/modifier-profil" onClick={() => setIsMenuOpen(false)} className="w3-bar-item w3-button w3-padding-16 nav-link">
                 Mon profil
+              </Link>
+              <Link to="/mes-salons" onClick={() => setIsMenuOpen(false)} className="w3-bar-item w3-button w3-padding-16 nav-link">
+                Mes salons
               </Link>
               <button onClick={deconnecter} className="w3-bar-item w3-button w3-padding-16 nav-link">
                 Déconnexion

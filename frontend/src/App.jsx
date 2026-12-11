@@ -7,6 +7,8 @@ import Inscription from './pages/Inscription';
 import InscriptionReussie from './pages/InscriptionReussie';
 import ConnexionReussie from './pages/ConnexionReussie';
 import ModifierProfil from './pages/ModifierProfil';
+import MesSalons from './pages/MesSalons';
+import Salon from './pages/Salon';
 
 export default function App() {
   return (
@@ -20,6 +22,8 @@ export default function App() {
           <Route path="/inscription-reussie" element={<InscriptionReussie />} />
           <Route path="/connexion-reussie" element={<ConnexionReussie />} />
           <Route path="/modifier-profil" element={<ModifierProfil />} />
+          <Route path="/mes-salons" element={<MesSalons />} />
+          <Route path="/salon/:code" element={<Salon />} />
         </Route>
       </Routes>
     </BrowserRouter>

@@ -297,3 +297,135 @@ label {
   font-size: 13px;
   margin-bottom: 0;
 }
+
+/* SALONS */
+.salon-page {
+  max-width: 900px;
+  margin: auto;
+}
+
+.salon-info {
+  color: var(--text-muted);
+  font-size: 14px;
+  margin: 0 0 12px;
+}
+
+.salon-info a {
+  color: var(--blaze-yellow);
+}
+
+.salon-erreur {
+  color: #f87171;
+  font-size: 14px;
+  margin: 0 0 12px;
+}
+
+.salon-succes {
+  background-color: rgba(74, 222, 128, 0.08);
+  border: 1px solid rgba(74, 222, 128, 0.35);
+}
+
+.salon-succes-titre {
+  margin: 0;
+  color: var(--text-main);
+}
+
+.salon-code-label {
+  color: var(--text-muted);
+  font-size: 13px;
+  margin: 12px 0 4px;
+}
+
+.salon-code {
+  font-family: var(--pixel-font);
+  font-size: 36px;
+  letter-spacing: 6px;
+  color: var(--blaze-yellow);
+  margin: 0 0 12px;
+}
+
+.salon-code-petit {
+  font-family: var(--pixel-font);
+  letter-spacing: 2px;
+  color: var(--blaze-yellow);
+}
+
+.salon-lien-row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.salon-lien-input {
+  flex: 1;
+  min-width: 200px;
+}
+
+.salon-lien-voir {
+  background-color: transparent;
+  border: 1px solid var(--border);
+  color: var(--text-main);
+}
+
+.salon-lien-voir:hover {
+  border-color: var(--blaze-yellow);
+  color: var(--blaze-yellow);
+}
+
+.salon-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 16px;
+}
+
+.salon-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.salon-card-entete {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.salon-card-titre {
+  margin: 0;
+  font-size: 26px;
+  word-break: break-word;
+}
+
+.salon-card-meta {
+  color: var(--text-muted);
+  font-size: 14px;
+  margin: 0;
+}
+
+.salon-badge {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: bold;
+  padding: 3px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  white-space: nowrap;
+}
+
+.salon-badge-ouvert {
+  color: #4ade80;
+  border-color: rgba(74, 222, 128, 0.4);
+  background-color: rgba(74, 222, 128, 0.1);
+}
+
+.salon-badge-ferme {
+  color: #f87171;
+  border-color: rgba(248, 113, 113, 0.4);
+  background-color: rgba(248, 113, 113, 0.1);
+}
+
+.salon-vide {
+  color: var(--text-muted);
+}
