@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import ChatBox from '../components/ChatBox';
+import MembresList from '../components/MembresList';
 import YouTubePlayer from '../components/YouTubePlayer';
 import { useVideoSync } from '../hooks/useVideoSync';
 
@@ -48,6 +49,8 @@ export default function Video() {
           <div className="jw-video w3-card w3-round-medium">
             <YouTubePlayer socket={socket} etatVideo={etatVideo} />
           </div>
+
+          <MembresList socket={socket} roomId={roomId} />
         </div>
       </div>
 

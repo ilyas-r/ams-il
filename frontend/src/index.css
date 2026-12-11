@@ -420,3 +420,41 @@ label {
   font-size: 13px;
   margin-bottom: 0;
 }
+
+/* MEMBRES DU SALON */
+.jw-membres-box {
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+}
+
+.jw-membres-title {
+  margin: 0 0 8px;
+  font-size: 22px;
+}
+
+.jw-membres-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.jw-membre-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background-color: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--border);
+  font-size: 14px;
+}
+
+.jw-badge-chef {
+  background: linear-gradient(135deg, var(--blaze-yellow) 0%, var(--blaze-orange) 100%);
+  color: #121212;
+  font-size: 11px;
+  font-weight: bold;
+  padding: 2px 6px;
+  border-radius: 4px;
+  text-transform: uppercase;
+}
