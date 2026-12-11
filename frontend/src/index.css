@@ -553,6 +553,16 @@ label {
   color: var(--text-muted);
 }
 
+.salon-statut-zone {
+  margin: 4px 0 8px;
+}
+
+.salon-statut-aide {
+  color: var(--text-muted);
+  font-size: 13px;
+  margin: 6px 0 0;
+}
+
 .salon-rejoindre {
   margin-top: 20px;
   padding-top: 16px;

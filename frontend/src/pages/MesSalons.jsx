@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { mesSalons } from '../services/salons';
+import { changerStatutSalon, mesSalons } from '../services/salons';
 
 function formaterDate(iso) {
   return new Date(iso).toLocaleString('fr-FR', {
@@ -13,6 +13,29 @@ export default function MesSalons() {
   const [salons, setSalons] = useState([]);
   const [chargement, setChargement] = useState(true);
   const [erreur, setErreur] = useState('');
+  const [statutEnCours, setStatutEnCours] = useState(null);
+
+  async function basculerStatut(salon) {
+    setErreur('');
+    setStatutEnCours(salon.id_salon);
+
+    try {
+      const nouveauStatut = salon.status === 1 ? 0 : 1;
+      const data = await changerStatutSalon(salon.code, nouveauStatut);
+
+      setSalons((precedents) =>
+        precedents.map((element) =>
+          element.id_salon === salon.id_salon
+            ? { ...element, status: data.salon.status }
+            : element
+        )
+      );
+    } catch (err) {
+      setErreur(err.message);
+    } finally {
+      setStatutEnCours(null);
+    }
+  }
 
   useEffect(() => {
     let annule = false;
@@ -102,6 +125,17 @@ export default function MesSalons() {
               >
                 Voir le salon
               </Link>
+
+              <button
+                type="button"
+                className={`w3-button w3-round w3-block w3-margin-top ${
+                  salon.status === 1 ? 'moderation-btn-danger' : 'btn-blaze'
+                }`}
+                onClick={() => basculerStatut(salon)}
+                disabled={statutEnCours === salon.id_salon}
+              >
+                {salon.status === 1 ? 'Fermer le salon' : 'Rouvrir le salon'}
+              </button>
             </div>
           ))}
         </div>

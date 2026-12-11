@@ -85,3 +85,10 @@ export function debannirMembre(code, idBannissement) {
     { method: 'DELETE' }
   );
 }
+
+export function changerStatutSalon(code, status) {
+  return requete(`/api/salons/${encodeURIComponent(code)}/statut`, {
+    method: 'PATCH',
+    body: JSON.stringify({ status }),
+  });
+}

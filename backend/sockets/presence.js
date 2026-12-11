@@ -88,10 +88,6 @@ export async function rejoindreSalon(io, socket, data) {
     return { ok: false, raison: 'inconnu', erreur: "Ce salon n'existe pas." };
   }
 
-  if (salon.status !== 1) {
-    return { ok: false, raison: 'ferme', erreur: 'Ce salon est fermé.' };
-  }
-
   const membre = await prisma.membreSalon.findUnique({
     where: {
       idSalon_sessionId: {
@@ -101,7 +97,13 @@ export async function rejoindreSalon(io, socket, data) {
     },
   });
 
+  // Un salon fermé n'accepte plus de nouveaux membres,
+  // mais les membres déjà inscrits peuvent continuer à y entrer.
   if (!membre) {
+    if (salon.status !== 1) {
+      return { ok: false, raison: 'ferme', erreur: 'Ce salon est fermé.' };
+    }
+
     return {
       ok: false,
       raison: 'non_membre',

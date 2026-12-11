@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { getSalon } from '../services/salons';
+import { changerStatutSalon, getSalon } from '../services/salons';
 import RejoindreSalon from '../components/RejoindreSalon';
 import PanneauMembres from '../components/PanneauMembres';
 
@@ -10,6 +10,8 @@ export default function Salon() {
   const [chargement, setChargement] = useState(true);
   const [erreur, setErreur] = useState('');
   const [copie, setCopie] = useState(false);
+  const [statutEnCours, setStatutEnCours] = useState(false);
+  const [erreurStatut, setErreurStatut] = useState('');
 
   useEffect(() => {
     let annule = false;
@@ -33,6 +35,25 @@ export default function Salon() {
   }, [code]);
 
   const lienInvitation = `${window.location.origin}/salon/${code}`;
+
+  async function changerStatut() {
+    setErreurStatut('');
+    setStatutEnCours(true);
+
+    try {
+      const nouveauStatut = salon.status === 1 ? 0 : 1;
+      const data = await changerStatutSalon(salon.code, nouveauStatut);
+
+      setSalon((precedent) => ({
+        ...precedent,
+        status: data.salon.status,
+      }));
+    } catch (err) {
+      setErreurStatut(err.message);
+    } finally {
+      setStatutEnCours(false);
+    }
+  }
 
   async function copierLien() {
     try {
@@ -92,6 +113,33 @@ export default function Salon() {
 
         <p className="salon-code-label">Code d'invitation</p>
         <p className="salon-code">{salon.code}</p>
+
+        {salon.est_createur && (
+          <div className="salon-statut-zone">
+            <button
+              type="button"
+              className={`w3-button w3-round ${
+                ouvert ? 'moderation-btn-danger' : 'btn-blaze'
+              }`}
+              onClick={changerStatut}
+              disabled={statutEnCours}
+            >
+              {statutEnCours
+                ? 'Modification…'
+                : ouvert
+                  ? 'Fermer le salon'
+                  : 'Rouvrir le salon'}
+            </button>
+
+            <p className="salon-statut-aide">
+              {ouvert
+                ? 'Fermé, le salon n’accepte plus de nouveaux membres.'
+                : 'Ouvert, le salon accepte de nouveau des membres.'}
+            </p>
+
+            {erreurStatut && <p className="salon-erreur">{erreurStatut}</p>}
+          </div>
+        )}
 
         <div className="salon-lien-row">
           <input

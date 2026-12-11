@@ -395,7 +395,18 @@ app.post('/api/salons/:code/rejoindre', async (req, res) => {
       return res.status(404).json({ erreur: "Ce salon n'existe pas." });
     }
 
-    if (salon.status !== 1) {
+    const membreExistant = await prisma.membreSalon.findUnique({
+      where: {
+        idSalon_sessionId: {
+          idSalon: salon.idSalon,
+          sessionId,
+        },
+      },
+    });
+
+    // Un salon fermé n'accepte plus de nouveaux membres,
+    // mais ceux qui en font déjà partie peuvent revenir.
+    if (salon.status !== 1 && !membreExistant) {
       return res.status(403).json({ erreur: 'Ce salon est fermé.' });
     }
 
@@ -717,6 +728,40 @@ app.delete('/api/salons/:code/bannis/:idBannissement', verifierToken, async (req
 
     return res.status(500).json({
       erreur: 'Impossible de lever ce bannissement.'
+    });
+  }
+});
+
+// Ouvrir ou fermer un salon (créateur uniquement).
+// 1 = ouvert (on peut rejoindre), 0 = fermé (plus de nouveaux membres).
+app.patch('/api/salons/:code/statut', verifierToken, async (req, res) => {
+  try {
+    const salon = await chargerSalonCreateur(req, res);
+    if (!salon) return;
+
+    const statut = Number(req.body ? req.body.status : NaN);
+
+    if (statut !== 0 && statut !== 1) {
+      return res.status(400).json({
+        erreur: 'Statut invalide (0 = fermé, 1 = ouvert).',
+      });
+    }
+
+    const misAJour = await prisma.salon.update({
+      where: { idSalon: salon.idSalon },
+      data: { status: statut },
+    });
+
+    return res.json({
+      message: statut === 1 ? 'Salon ouvert.' : 'Salon fermé.',
+      salon: formaterSalon(misAJour),
+    });
+
+  } catch (err) {
+    console.error('[statut salon]', err.message);
+
+    return res.status(500).json({
+      erreur: 'Impossible de modifier le statut du salon.'
     });
   }
 });
