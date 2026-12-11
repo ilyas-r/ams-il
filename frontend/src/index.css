@@ -489,3 +489,33 @@ label {
   font-size: 14px;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
 }
+
+/* PARTAGE DU SALON */
+.jw-share-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+}
+
+.jw-share-btn {
+  font-size: 13px;
+  padding: 6px 12px;
+}
+
+/* Boutons secondaires sombres pour Facebook, X et Instagram */
+.jw-share-social {
+  background-color: #2a2a2a;
+  color: var(--text-main) !important;
+  border: 1px solid var(--border);
+  font-size: 13px;
+  padding: 6px 12px;
+}
+
+.jw-share-social:hover {
+  border-color: var(--blaze-yellow);
+  color: var(--blaze-yellow) !important;
+  background-color: #2a2a2a !important;
+}

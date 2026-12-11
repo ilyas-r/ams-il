@@ -5,6 +5,7 @@ import MembresList from '../components/MembresList';
 import YouTubePlayer from '../components/YouTubePlayer';
 import { useVideoSync } from '../hooks/useVideoSync';
 import { useNotifications } from '../hooks/useNotifications';
+import PartageSalon from '../components/PartageSalon';
 
 export default function Video() {
   const [searchParams] = useSearchParams();
@@ -63,6 +64,7 @@ export default function Video() {
           </div>
 
           <MembresList socket={socket} roomId={roomId} />
+          <PartageSalon roomId={roomId} />
         </div>
       </div>
 
