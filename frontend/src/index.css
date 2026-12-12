@@ -230,7 +230,6 @@ label {
 .jw-chat-container {
   display: flex;
   flex-direction: column;
-  height: 100%;
 }
 
 .jw-chat-header {
@@ -492,8 +491,12 @@ label {
 
 /* SALONS */
 .salon-page {
-  max-width: 900px;
+  max-width: 660px;
   margin: auto;
+}
+
+.salon-page .card-dark {
+  padding: 28px 32px !important;
 }
 
 .salon-info {
@@ -554,14 +557,15 @@ label {
 }
 
 .salon-lien-voir {
-  background-color: transparent;
-  border: 1px solid var(--border);
-  color: var(--text-main);
+  background-color: transparent !important;
+  border: 1px solid var(--border) !important;
+  color: var(--text-main) !important;
 }
 
 .salon-lien-voir:hover {
-  border-color: var(--blaze-yellow);
-  color: var(--blaze-yellow);
+  border-color: var(--blaze-yellow) !important;
+  color: var(--blaze-yellow) !important;
+  background-color: transparent !important;
 }
 
 .salon-grid {
@@ -623,7 +627,7 @@ label {
 }
 
 .salon-statut-zone {
-  margin: 4px 0 8px;
+  margin: 14px 0 18px;
 }
 
 .salon-statut-aide {
@@ -633,14 +637,14 @@ label {
 }
 
 .salon-rejoindre {
-  margin-top: 20px;
-  padding-top: 16px;
+  margin-top: 24px;
+  padding-top: 20px;
   border-top: 1px solid var(--border);
 }
 
 .salon-rejoindre h3 {
-  margin: 0 0 8px;
-  font-size: 20px;
+  margin: 0 0 12px;
+  font-size: 22px;
 }
 
 /* MODÉRATION */
@@ -651,6 +655,7 @@ label {
 .moderation-bloc {
   margin-top: 20px;
   padding-top: 16px;
+  padding-bottom: 10px;
   border-top: 1px solid var(--border);
 }
 
@@ -737,24 +742,26 @@ label {
 
 .moderation-btn,
 .moderation-btn-danger {
-  font-size: 12px;
-  padding: 4px 10px;
-  border: 1px solid var(--border);
-  background-color: transparent;
-  color: var(--text-main);
+  font-size: 13px;
+  padding: 6px 12px;
+  border: 1px solid var(--border) !important;
+  background-color: transparent !important;
+  color: var(--text-main) !important;
 }
 
 .moderation-btn:hover {
-  border-color: var(--blaze-yellow);
-  color: var(--blaze-yellow);
+  border-color: var(--blaze-yellow) !important;
+  color: var(--blaze-yellow) !important;
+  background-color: transparent !important;
 }
 
 .moderation-btn-danger {
-  color: #f87171;
-  border-color: rgba(248, 113, 113, 0.45);
+  color: #f87171 !important;
+  border-color: rgba(248, 113, 113, 0.5) !important;
+  background-color: rgba(248, 113, 113, 0.08) !important;
 }
 
 .moderation-btn-danger:hover {
-  background-color: rgba(248, 113, 113, 0.12);
-  color: #fca5a5;
+  background-color: rgba(248, 113, 113, 0.18) !important;
+  color: #fca5a5 !important;
 }
