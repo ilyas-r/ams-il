@@ -569,12 +569,13 @@ async function chargerSalonMembre(req, res) {
 // Liste des membres d'un salon.
 // Visible par le créateur et les membres ; les boutons de modération
 // ne sont renvoyés que pour le créateur (peut_moderer).
-app.get('/api/salons/:code/membres', verifierToken, async (req, res) => {
+app.get('/api/salons/:code/membres', async (req, res) => {
   try {
+    req.id_compte = lireIdCompteOptionnel(req);
     const salon = await chargerSalonMembre(req, res);
     if (!salon) return;
 
-    const peutModerer = salon.idCompte === req.id_compte;
+    const peutModerer = req.id_compte !== null && salon.idCompte === req.id_compte;
 
     const [membres, bannissements] = await Promise.all([
       prisma.membreSalon.findMany({

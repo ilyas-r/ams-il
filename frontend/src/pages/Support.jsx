@@ -40,8 +40,16 @@ export default function Support() {
       <div className="card-dark w3-padding-32 support-card support-contact w3-margin-top w3-center">
         <div className="w3-container">
           <h3>{t('support.contact')}</h3>
-          <p className="support-answer">{t('support.autreQuestion')}</p>
-          <p>{t('support.email')}</p>
+          <p className="support-answer">
+            {t('support.autreQuestion')}
+          </p>
+          <p className="support-email">
+            {t('support.email')} :{" "}
+            <a href="mailto:support@ceri-justwatch.fr">support@ceri-justwatch.fr</a>
+          </p>
+          <p className="support-meta">
+            Équipe JustWatch — Projet AMS-IL (CERI, Avignon Université)
+          </p>
         </div>
       </div>
 

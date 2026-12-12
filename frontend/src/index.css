@@ -204,8 +204,10 @@ label {
 
 /* LOGIN */
 .login-card {
-  max-width: 400px;
+  max-width: 440px;
   margin: auto;
+  padding-left: 24px;
+  padding-right: 24px;
 }
 
 .login-subtitle {
@@ -217,10 +219,12 @@ label {
 .support-card {
   max-width: 900px;
   margin: auto;
+  padding-left: 16px;
+  padding-right: 16px;
 }
 
 .support-item {
-  padding: 16px 0;
+  padding: 18px 0;
   border-bottom: 1px solid var(--border);
 }
 
@@ -229,23 +233,38 @@ label {
 }
 
 .support-question {
-  margin-bottom: 4px;
+  margin: 0 0 6px;
 }
 
 .support-answer {
   color: var(--text-muted);
   margin: 0;
+  line-height: 1.6;
 }
 
 .support-contact p {
-  margin: 4px 0;
+  margin: 6px 0;
+}
+
+.support-email a {
+  color: var(--blaze-yellow);
+  text-decoration: none;
+}
+
+.support-email a:hover {
+  text-decoration: underline;
+}
+
+.support-meta {
+  color: var(--text-muted);
+  font-size: 13px;
+  margin-top: 12px !important;
 }
 
 /* CHATBOX */
 .jw-chat-container {
   display: flex;
   flex-direction: column;
-  height: 100%;
 }
 
 .jw-chat-header {
@@ -430,16 +449,89 @@ label {
   pointer-events: none;
 }
 
-.jw-shortcuts-hint {
+/* Message automatique dans le chat (arrivée / départ d'un membre) */
+.jw-chat-system {
   color: var(--text-muted);
+  font-size: 12px;
+  font-style: italic;
+  text-align: center;
+  margin: 6px 0;
+}
+
+/* Zone flottante en haut à droite pour les notifications du salon */
+.jw-notifs-container {
+  position: fixed;
+  top: 72px;
+  right: 20px;
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* Bulle de notification sombre bordée de jaune Blaze */
+.jw-notif-toast {
+  background-color: var(--bg-card);
+  color: var(--text-main);
+  border: 1px solid var(--blaze-yellow);
+  border-radius: 6px;
+  padding: 10px 14px;
+  font-size: 14px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+}
+
+/* PARTAGE DU SALON */
+.jw-share-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+}
+
+.jw-share-btn {
   font-size: 13px;
-  margin-bottom: 0;
+  padding: 6px 12px;
+}
+
+/* Boutons secondaires sombres pour Facebook, X et Instagram */
+.jw-share-social {
+  background-color: #2a2a2a;
+  color: var(--text-main) !important;
+  border: 1px solid var(--border);
+  font-size: 13px;
+  padding: 6px 12px;
+}
+
+.jw-share-social:hover {
+  border-color: var(--blaze-yellow);
+  color: var(--blaze-yellow) !important;
+  background-color: #2a2a2a !important;
+}
+
+.jw-actions-row {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.jw-actions-row .w3-button {
+  padding: 8px 14px;
+  font-size: 14px;
+  white-space: nowrap;
 }
 
 /* SALONS */
 .salon-page {
-  max-width: 900px;
+  max-width: 660px;
   margin: auto;
+}
+
+.salon-page .card-dark {
+  padding: 28px 32px !important;
 }
 
 .salon-info {
@@ -500,14 +592,15 @@ label {
 }
 
 .salon-lien-voir {
-  background-color: transparent;
-  border: 1px solid var(--border);
-  color: var(--text-main);
+  background-color: transparent !important;
+  border: 1px solid var(--border) !important;
+  color: var(--text-main) !important;
 }
 
 .salon-lien-voir:hover {
-  border-color: var(--blaze-yellow);
-  color: var(--blaze-yellow);
+  border-color: var(--blaze-yellow) !important;
+  color: var(--blaze-yellow) !important;
+  background-color: transparent !important;
 }
 
 .salon-grid {
@@ -569,7 +662,7 @@ label {
 }
 
 .salon-statut-zone {
-  margin: 4px 0 8px;
+  margin: 14px 0 18px;
 }
 
 .salon-statut-aide {
@@ -579,14 +672,14 @@ label {
 }
 
 .salon-rejoindre {
-  margin-top: 20px;
-  padding-top: 16px;
+  margin-top: 24px;
+  padding-top: 20px;
   border-top: 1px solid var(--border);
 }
 
 .salon-rejoindre h3 {
-  margin: 0 0 8px;
-  font-size: 20px;
+  margin: 0 0 12px;
+  font-size: 22px;
 }
 
 /* MODÉRATION */
@@ -597,6 +690,7 @@ label {
 .moderation-bloc {
   margin-top: 20px;
   padding-top: 16px;
+  padding-bottom: 10px;
   border-top: 1px solid var(--border);
 }
 
@@ -629,10 +723,36 @@ label {
 .moderation-liste {
   list-style: none;
   margin: 0;
-  padding: 0;
+  padding: 0 4px 0 0;
   display: flex;
   flex-direction: column;
   gap: 8px;
+  max-height: 240px;
+  overflow-y: auto;
+}
+
+.moderation-liste::-webkit-scrollbar {
+  width: 6px;
+}
+
+.moderation-liste::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.moderation-liste::-webkit-scrollbar-thumb {
+  background-color: #444444;
+  border-radius: 999px;
+}
+
+.moderation-liste::-webkit-scrollbar-thumb:hover {
+  background-color: #666666;
+}
+
+@supports not selector(::-webkit-scrollbar) {
+  .moderation-liste {
+    scrollbar-width: thin;
+    scrollbar-color: #444444 transparent;
+  }
 }
 
 .moderation-item {
@@ -683,24 +803,26 @@ label {
 
 .moderation-btn,
 .moderation-btn-danger {
-  font-size: 12px;
-  padding: 4px 10px;
-  border: 1px solid var(--border);
-  background-color: transparent;
-  color: var(--text-main);
+  font-size: 13px;
+  padding: 6px 12px;
+  border: 1px solid var(--border) !important;
+  background-color: transparent !important;
+  color: var(--text-main) !important;
 }
 
 .moderation-btn:hover {
-  border-color: var(--blaze-yellow);
-  color: var(--blaze-yellow);
+  border-color: var(--blaze-yellow) !important;
+  color: var(--blaze-yellow) !important;
+  background-color: transparent !important;
 }
 
 .moderation-btn-danger {
-  color: #f87171;
-  border-color: rgba(248, 113, 113, 0.45);
+  color: #f87171 !important;
+  border-color: rgba(248, 113, 113, 0.5) !important;
+  background-color: rgba(248, 113, 113, 0.08) !important;
 }
 
 .moderation-btn-danger:hover {
-  background-color: rgba(248, 113, 113, 0.12);
-  color: #fca5a5;
+  background-color: rgba(248, 113, 113, 0.18) !important;
+  color: #fca5a5 !important;
 }

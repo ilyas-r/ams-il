@@ -91,11 +91,7 @@ export function initVideoSync(io) {
   io.on('connection', (socket) => {
     // Un utilisateur rejoint un salon
     socket.on('room:join', async (data) => {
-      const donnees = typeof data === 'string'
-        ? { roomId: data }
-        : (data || {});
-
-      const acces = await rejoindreSalon(io, socket, donnees);
+      const acces = await rejoindreSalon(io, socket, data || {});
 
       if (!acces.ok) {
         socket.emit('salon:refuse', {
@@ -111,6 +107,12 @@ export function initVideoSync(io) {
       // envoie l'état de la vidéo a la personne qui viens de rejoindre le salon 
       const salon = recupererSalon(idSalon);
       socket.emit('video:state', calculerEtatSalon(salon));
+    });
+
+    socket.on('video:request-state', () => {
+      const idSalon = socket.data.roomId;
+      if(!idSalon || !salons[idSalon]) return;
+      socket.emit('video:state', calculerEtatSalon(salons[idSalon]));
     });
 
     // Un utilisateur charge une nouvelle vidéo YouTube

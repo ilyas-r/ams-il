@@ -1,6 +1,10 @@
 import { useEffect, useRef } from 'react';
 import { useLangue } from '../i18n/useLangue';
 
+const MAX_DELAI = 2;
+const VERIF_TIME_MS = 5000;
+
+
 // Charge le script officiel de l'API YouTube une seule fois, puis appelle le callback.
 function chargerApiYoutube(onPret) {
   if (window.YT && window.YT.Player) {
@@ -106,7 +110,7 @@ export default function YouTubePlayer({ socket, etatVideo }) {
     };
   }, [socket]);
 
-  // chaque nouvel état reçu du serveur, on synchronise le lecteur
+  // synchro video (chaque nouvel état reçu du serveur, on synchronise le lecteur)
   useEffect(() => {
     etatVideoRef.current = etatVideo;
 
@@ -126,9 +130,15 @@ export default function YouTubePlayer({ socket, etatVideo }) {
       return;
     }
 
-    // on recale la position et l'état lecture/pause
-    lecteur.seekTo(etatVideo.currentTime, true);
+    // on gere les retards sur la lecture video
+    const tempsActuel = lecteur.getCurrentTime();
+    const decalage = Math.abs(tempsActuel - etatVideo.currentTime);
 
+    if(decalage > MAX_DELAI) {
+      lecteur.seekTo(etatVideo.currentTime, true);
+    }
+
+    // on recale la position et l'état lecture/pause
     const etatLecteur = lecteur.getPlayerState();
     if (etatVideo.isPlaying && etatLecteur !== window.YT.PlayerState.PLAYING) {
       lecteur.playVideo();
@@ -136,6 +146,16 @@ export default function YouTubePlayer({ socket, etatVideo }) {
       lecteur.pauseVideo();
     }
   }, [etatVideo]);
+
+  // toutes les 5 secondes on demande l'etat du serveur pour s'il le faut mettre a jour la video
+  useEffect(() => {
+    const interval = setInterval(() => {
+      if(socket.connected && videoActuelleRef.current) {
+        socket.emit('video:request-state');
+      }
+    }, VERIF_TIME_MS);
+    return () => clearInterval(interval);
+  }, [socket]);
 
   // Raccourcis clavier : Espace (pause/reprise), Flèche gauche (-5s), Flèche droite (+5s)
   useEffect(() => {

@@ -173,12 +173,14 @@ export default function Salon() {
           </p>
         )}
 
-        <Link
-          to="/mes-salons"
-          className="w3-button w3-round w3-block salon-lien-voir w3-margin-top"
-        >
-          {t('salon.mesSalons')}
-        </Link>
+        {!!localStorage.getItem('token') && (
+          <Link
+            to="/mes-salons"
+            className="w3-button w3-round w3-block salon-lien-voir w3-margin-top"
+          >
+            {t('salon.mesSalons')}
+          </Link>
+        )}
       </div>
 
       {!!localStorage.getItem('token') && (

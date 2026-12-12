@@ -59,21 +59,13 @@ export default function PanneauMembres({ code, actifSocket = false }) {
     };
   }, [code]);
 
-  // Mise à jour du statut « en ligne » dès qu'un membre entre ou sort.
+  // Mise à jour en temps réel (nouveaux membres, en ligne/hors ligne, expulsions) dès qu'un membre entre ou sort.
   useEffect(() => {
     if (!actifSocket) return undefined;
 
     function onPresence(data) {
       if (!data || data.roomId !== code) return;
-
-      const enLigne = new Set(data.enLigne || []);
-
-      setMembres((precedents) =>
-        precedents.map((membre) => ({
-          ...membre,
-          en_ligne: enLigne.has(membre.session_id),
-        }))
-      );
+      charger();
     }
 
     socket.on('salon:presence', onPresence);
@@ -81,7 +73,7 @@ export default function PanneauMembres({ code, actifSocket = false }) {
     return () => {
       socket.off('salon:presence', onPresence);
     };
-  }, [code, actifSocket]);
+  }, [code, actifSocket, charger]);
 
   async function moderer(membre, action) {
     const question =

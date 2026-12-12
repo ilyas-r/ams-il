@@ -2,7 +2,9 @@ import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import ChatBox from '../components/ChatBox';
 import PanneauMembres from '../components/PanneauMembres';
+import PartageSalon from '../components/PartageSalon';
 import YouTubePlayer from '../components/YouTubePlayer';
+import { useNotifications } from '../hooks/useNotifications';
 import { useVideoSync } from '../hooks/useVideoSync';
 import { getSalon } from '../services/salons';
 import { useLangue } from '../i18n/useLangue';
@@ -16,6 +18,7 @@ export default function Video() {
   const [salon, setSalon] = useState(null);
   const { socket, estConnecte, etatVideo, erreur, exclusion, chargerVideo } =
     useVideoSync(roomId);
+  const { notifications } = useNotifications(socket);
 
   useEffect(() => {
     let annule = false;
@@ -66,6 +69,16 @@ export default function Video() {
 
   return (
     <div className="w3-row-padding w3-margin">
+      {/*Notifications*/}
+      {notifications.length > 0 && (
+        <div className="jw-notifs-container">
+          {notifications.map((notif) => (
+            <div key={notif.id} className="jw-notif-toast">
+              {notif.texte}
+            </div>
+          ))}
+        </div>
+      )}
       {/* --- COLONNE VIDÉO --- */}
       <div className="w3-twothird w3-padding-16 home-col">
         <div className="card-dark w3-padding home-card-inner">
@@ -96,6 +109,8 @@ export default function Video() {
           <div className="jw-video w3-card w3-round-medium">
             <YouTubePlayer socket={socket} etatVideo={etatVideo} />
           </div>
+
+          <PartageSalon roomId={roomId} />
         </div>
       </div>
 
@@ -104,11 +119,9 @@ export default function Video() {
         <div className="card-dark w3-padding home-card-inner">
           <ChatBox socket={socket} roomId={roomId} estConnecte={estConnecte} />
 
-          {!!localStorage.getItem('token') && (
-            <div className="moderation-bloc">
-              <PanneauMembres code={roomId} actifSocket />
-            </div>
-          )}
+          <div className="moderation-bloc">
+            <PanneauMembres code={roomId} actifSocket />
+          </div>
         </div>
       </div>
     </div>

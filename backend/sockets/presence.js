@@ -151,8 +151,27 @@ export async function rejoindreSalon(io, socket, data) {
     sessionId,
   };
 
+  const etaitDejaEnLigne = registreSalon(code).has(sessionId);
+
   ajouterEnLigne(code, sessionId, socket.id);
   diffuserPresence(io, code);
+
+  if (!etaitDejaEnLigne) {
+    const texteArrivee = `${membre.pseudo} a rejoint le salon.`;
+
+    socket.to(code).emit('salon:notification', {
+      id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+      texte: texteArrivee,
+    });
+
+    io.to(code).emit('chat:message', {
+      id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+      pseudo: 'Système',
+      contenu: texteArrivee,
+      envoyeLe: Date.now(),
+      systeme: true,
+    });
+  }
 
   return { ok: true, ...socket.data.salon };
 }
@@ -195,6 +214,23 @@ export function initPresence(io) {
         .catch(() => {});
 
       diffuserPresence(io, salon.code);
+
+      if (!listerSessionsEnLigne(salon.code).includes(salon.sessionId)) {
+        const texteDepart = `${salon.pseudo} a quitté le salon.`;
+
+        socket.to(salon.code).emit('salon:notification', {
+          id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+          texte: texteDepart,
+        });
+
+        io.to(salon.code).emit('chat:message', {
+          id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+          pseudo: 'Système',
+          contenu: texteDepart,
+          envoyeLe: Date.now(),
+          systeme: true,
+        });
+      }
     });
   });
 }
