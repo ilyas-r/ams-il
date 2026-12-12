@@ -14,6 +14,7 @@ export default function ModifierProfil() {
   const [erreur, setErreur] = useState('');
   const [message, setMessage] = useState('');
   const [profilSupprime, setProfilSupprime] = useState(false);
+  const [idCompte, setIdCompte] = useState('');
   
   useEffect(() => {
     async function recupererProfil() {
@@ -60,6 +61,7 @@ export default function ModifierProfil() {
         setPseudo(data.pseudo);
         setAncienUsername(data.username);
         setAncienPseudo(data.pseudo);
+        setIdCompte(data.id_compte);
 
       } catch {
         setErreur(traduire('common.erreurServeur'));
