@@ -1,18 +1,24 @@
 import { useEffect, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
-import { changerStatutSalon, getSalon } from '../services/salons';
+import { Link, useNavigate, useParams } from 'react-router-dom';
+import {
+  changerStatutSalon,
+  getSalon,
+  supprimerSalon,
+} from '../services/salons';
 import RejoindreSalon from '../components/RejoindreSalon';
 import PanneauMembres from '../components/PanneauMembres';
 import { useLangue } from '../i18n/useLangue';
 
 export default function Salon() {
   const { code } = useParams();
+  const naviguer = useNavigate();
   const { t, locale } = useLangue();
   const [salon, setSalon] = useState(null);
   const [chargement, setChargement] = useState(true);
   const [erreur, setErreur] = useState('');
   const [copie, setCopie] = useState(false);
   const [statutEnCours, setStatutEnCours] = useState(false);
+  const [suppressionEnCours, setSuppressionEnCours] = useState(false);
   const [erreurStatut, setErreurStatut] = useState('');
 
   useEffect(() => {
@@ -64,6 +70,25 @@ export default function Salon() {
       setTimeout(() => setCopie(false), 2000);
     } catch {
       setErreur(t('home.erreurCopie'));
+    }
+  }
+
+  async function supprimer() {
+    if (!salon) return;
+
+    if (!window.confirm(t('salon.confirmSupprimer', { nom: salon.nom }))) {
+      return;
+    }
+
+    setErreurStatut('');
+    setSuppressionEnCours(true);
+
+    try {
+      await supprimerSalon(salon.code);
+      naviguer('/mes-salons');
+    } catch (err) {
+      setErreurStatut(err.message);
+      setSuppressionEnCours(false);
     }
   }
 
@@ -142,6 +167,22 @@ export default function Salon() {
             </p>
 
             {erreurStatut && <p className="salon-erreur">{erreurStatut}</p>}
+
+            <div className="salon-suppression-zone">
+              <p className="salon-statut-aide">
+                {t('salon.supprimerAide')}
+              </p>
+              <button
+                type="button"
+                className="w3-button w3-round moderation-btn-danger"
+                onClick={supprimer}
+                disabled={suppressionEnCours || statutEnCours}
+              >
+                {suppressionEnCours
+                  ? t('salon.suppression')
+                  : t('salon.supprimer')}
+              </button>
+            </div>
           </div>
         )}
 

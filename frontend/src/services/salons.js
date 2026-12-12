@@ -97,5 +97,7 @@ export function changerStatutSalon(code, status) {
 }
 
 export function supprimerSalon(code) {
-  return requete(`/api/salons/${encodeURIComponent(code)}`, { method: 'DELETE',});
+  return requete(`/api/salons/${encodeURIComponent(code)}`, {
+    method: 'DELETE',
+  });
 }
