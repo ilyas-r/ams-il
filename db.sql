@@ -13,6 +13,7 @@ CREATE TABLE salon (
     nom VARCHAR(60) NOT NULL,
     code VARCHAR(8) NOT NULL UNIQUE,
     status SMALLINT NOT NULL DEFAULT 1 CHECK (status IN (0, 1)),
+    slots SMALLINT NOT NULL DEFAULT 4 CHECK (slots BETWEEN 2 AND 10),
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     CONSTRAINT fk_salon_compte
         FOREIGN KEY (id_compte) REFERENCES compte(id_compte)
