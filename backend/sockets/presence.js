@@ -4,14 +4,14 @@ import { estSessionValide, validerPseudoMembre } from '../utils/salon.js';
 
 // Présence en mémoire : { [codeSalon]: Map<sessionId, Set<socketId>> }
 const enLigneParSalon = new Map();
-
+const timersSuppressionSalon = new Map();
 // cas F5 : evite de supprimer le salon parce que le seul utilisateur fait F5
 const DELAI_SUPP_SALON_VIDE = 10_000;
 
 
 //annuler le cooldown pour la suppression si quelqu'un rejoins ou si le createur le supprime
 function annulerSuppressionDifferee(code) {
-  const timer = timerSuppressionSalon.get(code);
+  const timer = timersSuppressionSalon.get(code);
   if (timer) {
   clearTimeout(timer);
   timerSuppressionSalon.delete(code);
@@ -20,7 +20,7 @@ function annulerSuppressionDifferee(code) {
 
 
 // lance un cooldown quand il ne reste personne dans le salon afin de le supprimer
-function planifierSuppresionSiVide(code) {
+function planifierSuppressionSiVide(code) {
   annulerSuppressionDifferee(code);
 
   const timer =  setTimeout(async () => {
@@ -422,7 +422,7 @@ export function initPresence(io) {
       diffuserPresence(io, salon.code);
 
       // si personne dans le salon on programme la suppression
-      if (listerSessionEnLigne(salon.code).length === 0) {
+      if (listerSessionsEnLigne(salon.code).length === 0) {
         planifierSuppressionSiVide(salon.code);
       }
 
