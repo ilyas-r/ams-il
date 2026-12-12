@@ -26,6 +26,14 @@ async function requete(chemin, options = {}) {
 
   const data = await reponse.json().catch(() => ({}));
 
+  // Si le jeton expire, on renvoie vers la page de connexion.
+  if (reponse.status === 401 && token) {
+    localStorage.removeItem('token');
+    localStorage.removeItem('utilisateur');
+    window.dispatchEvent(new Event('connexion'));
+    window.location.assign('/login');
+  }
+
   if (!reponse.ok) {
     const erreur = new Error(data.erreur || traduire('common.erreurServeur'));
     erreur.status = reponse.status;
