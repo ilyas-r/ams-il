@@ -46,63 +46,46 @@ export default function Header() {
         </Link>
 
         <div className="w3-hide-small header-nav-desktop">
-          <Link to="/" className="w3-button w3-hover-none nav-link">Accueil</Link>
+          <Link to="/" className="w3-button w3-hover-none nav-link">
+            {t('nav.accueil')}
+          </Link>
 
           {connecte ? (
             <>
               <Link to="/modifier-profil" className="w3-button w3-hover-none nav-link">
-                Mon profil
+                {t('nav.profil')}
               </Link>
               <Link to="/mes-salons" className="w3-button w3-hover-none nav-link">
-                Mes salons
+                {t('nav.mesSalons')}
               </Link>
               <button onClick={deconnecter} className="w3-button w3-hover-none nav-link">
-                Déconnexion
+                {t('nav.deconnexion')}
               </button>
             </>
           ) : (
             <>
-              <Link to="/login" className="w3-button w3-hover-none nav-link">S'identifier</Link>
-              <Link to="/inscription" className="w3-button w3-hover-none nav-link">S'inscrire</Link>
+              <Link to="/login" className="w3-button w3-hover-none nav-link">
+                {t('nav.identifier')}
+              </Link>
+              <Link to="/inscription" className="w3-button w3-hover-none nav-link">
+                {t('nav.inscrire')}
+              </Link>
             </>
           )}
 
-        {connecte ? (
-          <>
-            <span className="nav-link">
-              {utilisateur?.pseudo} {t('nav.connecte')}
-            </span>
-            <Link to="/modifier-profil" className="w3-button w3-hover-none nav-link">
-              {t('nav.profil')}
-            </Link>
-            <Link to="/mes-salons" className="w3-button w3-hover-none nav-link">
-              {t('nav.mesSalons')}
-            </Link>
-            <button onClick={deconnecter} className="w3-button w3-hover-none nav-link">
-              {t('nav.deconnexion')}
-            </button>
-          </>
-        ) : (
-          <>
-            <Link to="/login" className="w3-button w3-hover-none nav-link">{t('nav.identifier')}</Link>
-            <Link to="/inscription" className="w3-button w3-hover-none nav-link">{t('nav.inscrire')}</Link>
-          </>
-        )}
+          <Link to="/support" className="w3-button w3-hover-none nav-link">
+            {t('nav.support')}
+          </Link>
 
-        <Link to="/" className="w3-button w3-hover-none nav-link">{t('nav.accueil')}</Link>
-        <Link to="/video" className="w3-button w3-hover-none nav-link">{t('nav.video')}</Link>
-        <Link to="/support" className="w3-button w3-hover-none nav-link">{t('nav.support')}</Link>
-
-        <button
-          type="button"
-          onClick={basculerLangue}
-          className="w3-button w3-hover-none nav-link lang-btn"
-          title={titreLangue}
-          aria-label={titreLangue}
-        >
-          <span aria-hidden="true">🌐</span> {libelleLangue}
-        </button>
-
+          <button
+            type="button"
+            onClick={basculerLangue}
+            className="w3-button w3-hover-none nav-link lang-btn"
+            title={titreLangue}
+            aria-label={titreLangue}
+          >
+            <span aria-hidden="true">🌐</span> {libelleLangue}
+          </button>
         </div>
 
         <button
@@ -114,13 +97,11 @@ export default function Header() {
       {isMenuOpen && (
         <div className="w3-bar-block w3-hide-large w3-hide-medium header-mobile-menu">
           <Link to="/" onClick={() => setIsMenuOpen(false)} className="w3-bar-item w3-button w3-padding-16 nav-link">
-            Accueil
+            {t('nav.accueil')}
           </Link>
+
           {connecte ? (
             <>
-              <div className="w3-bar-item nav-link">
-                {t('nav.bonjour', { pseudo: utilisateur?.pseudo })}
-              </div>
               <Link to="/modifier-profil" onClick={() => setIsMenuOpen(false)} className="w3-bar-item w3-button w3-padding-16 nav-link">
                 {t('nav.profil')}
               </Link>
@@ -142,12 +123,6 @@ export default function Header() {
             </>
           )}
 
-          <Link to="/" onClick={() => setIsMenuOpen(false)} className="w3-bar-item w3-button w3-padding-16 nav-link">
-            {t('nav.accueil')}
-          </Link>
-          <Link to="/video" onClick={() => setIsMenuOpen(false)} className="w3-bar-item w3-button w3-padding-16 nav-link">
-            {t('nav.video')}
-          </Link>
           <Link to="/support" onClick={() => setIsMenuOpen(false)} className="w3-bar-item w3-button w3-padding-16 nav-link">
             {t('nav.support')}
           </Link>
