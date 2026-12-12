@@ -14,11 +14,14 @@ export default function ChatBox({ socket, roomId, estConnecte }) {
   const { t, locale } = useLangue();
   const [saisie, setSaisie] = useState('');
   const { messages, pseudoActuel, erreurChat, envoyerMessage } = useChat(socket, roomId);
-  const finMessagesRef = useRef(null);
+  const chatboxRef = useRef(null);
 
   useEffect(() => {
-    if (finMessagesRef.current) {
-      finMessagesRef.current.scrollIntoView({ behavior: 'smooth' });
+    if (chatboxRef.current) {
+      chatboxRef.current.scrollTo({
+        top: chatboxRef.current.scrollHeight,
+        behavior: 'smooth',
+      });
     }
   }, [messages]);
 
@@ -40,7 +43,7 @@ export default function ChatBox({ socket, roomId, estConnecte }) {
         )}
       </div>
 
-      <div className="jw-chatbox">
+      <div className="jw-chatbox" ref={chatboxRef}>
         {messages.length === 0 ? (
           <p className="jw-chat-empty">{t('chat.vide')}</p>
         ) : (
@@ -61,7 +64,6 @@ export default function ChatBox({ socket, roomId, estConnecte }) {
             )
           )
         )}
-        <div ref={finMessagesRef} />
       </div>
 
       {erreurChat && <p className="jw-error-text">{erreurChat}</p>}
