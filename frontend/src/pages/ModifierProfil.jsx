@@ -17,7 +17,7 @@ export default function ModifierProfil() {
       const token = localStorage.getItem('token');
 
       try {
-        const response = await fetch('http://localhost:3000/api/profil', {
+        const response = await fetch('/api/profil', {
           headers: {
             Authorization: `Bearer ${token}`
           }
@@ -49,7 +49,7 @@ export default function ModifierProfil() {
     const token = localStorage.getItem('token');
 
     try {
-      const response = await fetch('http://localhost:3000/api/profil', {
+      const response = await fetch('/api/profil', {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
@@ -90,7 +90,7 @@ export default function ModifierProfil() {
   const token = localStorage.getItem('token');
 
   try {
-    const response = await fetch('http://localhost:3000/api/profil', {
+    const response = await fetch('/api/profil', {
       method: 'DELETE',
       headers: {
         Authorization: `Bearer ${token}`

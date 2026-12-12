@@ -1,6 +1,6 @@
 import { traduire } from '../i18n/traductions';
 
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000';
+const API_URL = import.meta.env.VITE_API_URL || '';
 
 function jeton() {
   return localStorage.getItem('token');
