@@ -14,60 +14,38 @@ export default function ModifierProfil() {
   const [erreur, setErreur] = useState('');
   const [message, setMessage] = useState('');
   const [profilSupprime, setProfilSupprime] = useState(false);
+  const [motDePasseSuppression, setMotDePasseSuppression] = useState('');
   
   useEffect(() => {
-    async function recupererProfil() {
-      const token = localStorage.getItem('token');
-      // Vérif nom user
-      const regexUsername = /^(?=.{3,16}$)[A-Za-z][A-Za-z0-9.]*[A-Za-z0-9]$/;
-      if (username !== ancienUsername && !regexUsername.test(username)) {
-        setErreur("Nom d'utilisateur invalide.");
+  async function recupererProfil() {
+    const token = localStorage.getItem('token');
+
+    try {
+      const response = await fetch('/api/profil', {
+        headers: {
+          Authorization: `Bearer ${token}`
+        }
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        setErreur(data.erreur);
         return;
       }
-      // Verif pseudo
-      const regexPseudo = /^[^\s]{3,16}$/;
-      if (pseudo !== ancienPseudo && !regexPseudo.test(pseudo)) {
-        setErreur("Nom d'affichage invalide.");
-        return;
-      }
-      // Vérification mdp si modifié
-      const regexPassword = /^(?=.*[A-Z])(?=.*[a-z])(?=.*[0-9])(?=.*[&*<>%_.-])[A-Za-z0-9&*<>%_.-]{8,32}$/;
-      if (password || confirmation) {
-        if (!regexPassword.test(password)) {
-          setErreur("Le mot de passe doit contenir une majuscule, une minuscule, un chiffre et un symbole autorisé.");
-          return;
-        }
-        if (password !== confirmation) {
-          setErreur("Les mots de passe sont différents.");
-          return;
-        }
-      }
-      try {
-        const response = await fetch('/api/profil', {
-          headers: {
-            Authorization: `Bearer ${token}`
-          }
-        });
 
-        const data = await response.json();
+      setUsername(data.username);
+      setPseudo(data.pseudo);
+      setAncienUsername(data.username);
+      setAncienPseudo(data.pseudo);
 
-        if (!response.ok) {
-          setErreur(data.erreur);
-          return;
-        }
-
-        setUsername(data.username);
-        setPseudo(data.pseudo);
-        setAncienUsername(data.username);
-        setAncienPseudo(data.pseudo);
-
-      } catch {
-        setErreur(traduire('common.erreurServeur'));
-      }
+    } catch {
+      setErreur(traduire('common.erreurServeur'));
     }
+  }
 
-    recupererProfil();
-  }, []);
+  recupererProfil();
+}, []);
 
   async function modifierProfil(e) {
     e.preventDefault();
@@ -75,6 +53,33 @@ export default function ModifierProfil() {
     setMessage('');
 
     const token = localStorage.getItem('token');
+    const regexUsername = /^(?=.{3,16}$)[A-Za-z][A-Za-z0-9.]*[A-Za-z0-9]$/;
+
+    if (username !== ancienUsername && !regexUsername.test(username)) {
+      setErreur("Nom d'utilisateur invalide.");
+      return;
+    }
+
+    const regexPseudo = /^[^\s]{3,16}$/;
+
+    if (pseudo !== ancienPseudo && !regexPseudo.test(pseudo)) {
+      setErreur("Nom d'affichage invalide.");
+      return;
+    }
+
+    const regexPassword = /^(?=.*[A-Z])(?=.*[a-z])(?=.*[0-9])(?=.*[&*<>%_.-])[A-Za-z0-9&*<>%_.-]{8,32}$/;
+
+    if (password || confirmation) {
+      if (!regexPassword.test(password)) {
+        setErreur("Format du mot de passe invalide.");
+        return;
+      }
+
+      if (password !== confirmation) {
+        setErreur("Les mots de passe sont différents.");
+        return;
+      }
+    }
 
     try {
       const response = await fetch('/api/profil', {
@@ -110,12 +115,17 @@ export default function ModifierProfil() {
     }
   }
 
-  async function supprimerProfil() {
-  const confirmation = window.confirm(
+async function supprimerProfil() {
+  const confirmationSuppression = window.confirm(
     t('profil.confirmSuppression')
   );
 
-  if (!confirmation) return;
+  if (!confirmationSuppression) return;
+
+  if (!motDePasseSuppression) {
+    setErreur('Veuillez entrer votre mot de passe.');
+    return;
+  }
 
   const token = localStorage.getItem('token');
 
@@ -123,8 +133,12 @@ export default function ModifierProfil() {
     const response = await fetch('/api/profil', {
       method: 'DELETE',
       headers: {
+        'Content-Type': 'application/json',
         Authorization: `Bearer ${token}`
-      }
+      },
+      body: JSON.stringify({
+        password: motDePasseSuppression
+      })
     });
 
     const data = await response.json();
@@ -231,11 +245,20 @@ export default function ModifierProfil() {
               {t('profil.enregistrer')}
             </button>
             <a
-              href={`mailto:support@ceri-justwatch.fr?subject=${encodeURIComponent(`Demande de mes données compte #${idCompte}`)}`}
+              href="mailto:support@ceri-justwatch.fr?subject=Demande%20de%20mes%20donn%C3%A9es"
               className="w3-button w3-block w3-round w3-margin-top btn-blaze"
             >
               {t('profil.demanderDonnees')}
             </a>
+
+            <label>Mot de passe pour confirmer la suppression</label>
+            <input
+              className="w3-input w3-margin-bottom"
+              type="password"
+              value={motDePasseSuppression}
+              onChange={(e) => setMotDePasseSuppression(e.target.value)}
+              placeholder="Entrez votre mot de passe"
+            />
             <button
               type="button"
               onClick={supprimerProfil}
