@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { useState, useEffect } from 'react';
 import { useLangue } from '../i18n/useLangue';
 import { traduire } from '../i18n/traductions';
+import { Eye, EyeOff } from 'lucide-react';
 
 export default function ModifierProfil() {
   const { t } = useLangue();
@@ -14,62 +15,41 @@ export default function ModifierProfil() {
   const [erreur, setErreur] = useState('');
   const [message, setMessage] = useState('');
   const [profilSupprime, setProfilSupprime] = useState(false);
-  const [idCompte, setIdCompte] = useState('');
+  const [motDePasseSuppression, setMotDePasseSuppression] = useState('');
+  const [demanderMotDePasse, setDemanderMotDePasse] = useState(false);
+  const [voirMdp, setVoirMdp] = useState(false);
+  const [voirMdpSuppression, setVoirMdpSuppression] = useState(false);
   
-  useEffect(() => {
-    async function recupererProfil() {
-      const token = localStorage.getItem('token');
-      // Vérif nom user
-      const regexUsername = /^(?=.{3,16}$)[A-Za-z][A-Za-z0-9.]*[A-Za-z0-9]$/;
-      if (username !== ancienUsername && !regexUsername.test(username)) {
-        setErreur("Nom d'utilisateur invalide.");
+useEffect(() => {
+  async function recupererProfil() {
+    const token = localStorage.getItem('token');
+
+    try {
+      const response = await fetch('/api/profil', {
+        headers: {
+          Authorization: `Bearer ${token}`
+        }
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        setErreur(data.erreur);
         return;
       }
-      // Verif pseudo
-      const regexPseudo = /^[^\s]{3,16}$/;
-      if (pseudo !== ancienPseudo && !regexPseudo.test(pseudo)) {
-        setErreur("Nom d'affichage invalide.");
-        return;
-      }
-      // Vérification mdp si modifié
-      const regexPassword = /^(?=.*[A-Z])(?=.*[a-z])(?=.*[0-9])(?=.*[&*<>%_.-])[A-Za-z0-9&*<>%_.-]{8,32}$/;
-      if (password || confirmation) {
-        if (!regexPassword.test(password)) {
-          setErreur("Le mot de passe doit contenir une majuscule, une minuscule, un chiffre et un symbole autorisé.");
-          return;
-        }
-        if (password !== confirmation) {
-          setErreur("Les mots de passe sont différents.");
-          return;
-        }
-      }
-      try {
-        const response = await fetch('/api/profil', {
-          headers: {
-            Authorization: `Bearer ${token}`
-          }
-        });
 
-        const data = await response.json();
+      setUsername(data.username);
+      setPseudo(data.pseudo);
+      setAncienUsername(data.username);
+      setAncienPseudo(data.pseudo);
 
-        if (!response.ok) {
-          setErreur(data.erreur);
-          return;
-        }
-
-        setUsername(data.username);
-        setPseudo(data.pseudo);
-        setAncienUsername(data.username);
-        setAncienPseudo(data.pseudo);
-        setIdCompte(data.id_compte);
-
-      } catch {
-        setErreur(traduire('common.erreurServeur'));
-      }
+    } catch {
+      setErreur(traduire('common.erreurServeur'));
     }
+  }
 
-    recupererProfil();
-  }, []);
+  recupererProfil();
+}, []);
 
   async function modifierProfil(e) {
     e.preventDefault();
@@ -77,6 +57,33 @@ export default function ModifierProfil() {
     setMessage('');
 
     const token = localStorage.getItem('token');
+    const regexUsername = /^(?=.{3,16}$)[A-Za-z][A-Za-z0-9.]*[A-Za-z0-9]$/;
+
+    if (username !== ancienUsername && !regexUsername.test(username)) {
+      setErreur("Nom d'utilisateur invalide.");
+      return;
+    }
+
+    const regexPseudo = /^[^\s]{3,16}$/;
+
+    if (pseudo !== ancienPseudo && !regexPseudo.test(pseudo)) {
+      setErreur("Nom d'affichage invalide.");
+      return;
+    }
+
+    const regexPassword = /^(?=.*[A-Z])(?=.*[a-z])(?=.*[0-9])(?=.*[&*<>%_.-])[A-Za-z0-9&*<>%_.-]{8,32}$/;
+
+    if (password || confirmation) {
+      if (!regexPassword.test(password)) {
+        setErreur("Format du mot de passe invalide.");
+        return;
+      }
+
+      if (password !== confirmation) {
+        setErreur("Les mots de passe sont différents.");
+        return;
+      }
+    }
 
     try {
       const response = await fetch('/api/profil', {
@@ -112,12 +119,15 @@ export default function ModifierProfil() {
     }
   }
 
-  async function supprimerProfil() {
-  const confirmation = window.confirm(
-    t('profil.confirmSuppression')
-  );
-
-  if (!confirmation) return;
+async function supprimerProfil() {
+  setErreur('');
+  setDemanderMotDePasse(true);
+}
+async function confirmerSuppression() {
+  if (!motDePasseSuppression) {
+    setErreur('Veuillez entrer votre mot de passe.');
+    return;
+  }
 
   const token = localStorage.getItem('token');
 
@@ -125,8 +135,12 @@ export default function ModifierProfil() {
     const response = await fetch('/api/profil', {
       method: 'DELETE',
       headers: {
+        'Content-Type': 'application/json',
         Authorization: `Bearer ${token}`
-      }
+      },
+      body: JSON.stringify({
+        password: motDePasseSuppression
+      })
     });
 
     const data = await response.json();
@@ -138,9 +152,9 @@ export default function ModifierProfil() {
 
     localStorage.removeItem('token');
     localStorage.removeItem('utilisateur');
-
     window.dispatchEvent(new Event('connexion'));
 
+    setDemanderMotDePasse(false);
     setProfilSupprime(true);
 
   } catch {
@@ -196,28 +210,48 @@ export default function ModifierProfil() {
             />
 
             <label>{t('profil.nouveauMdp')}</label>
-            <input
-              className="w3-input w3-margin-bottom"
-              type="password"
-              minLength={8}
-              maxLength={32}
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder={t('profil.mdpPlaceholder')}
-            />
+            <div className="password-container">
+              <input
+                className="w3-input w3-margin-bottom"
+                type={voirMdp ? 'text' : 'password'}
+                minLength={8}
+                maxLength={32}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder={t('profil.mdpPlaceholder')}
+              />
+
+              <button
+                type="button"
+                onClick={() => setVoirMdp(!voirMdp)}
+                className="password-toggle"
+              >
+                {voirMdp ? <Eye size={20} /> : <EyeOff size={20} />}
+              </button>
+            </div>
 
             <label>Confirmer le nouveau mot de passe</label>
-            <input
-              className="w3-input w3-margin-bottom"
-              type="password"
-              id="confirmation"
-              name="confirmation"
-              minLength={8}
-              maxLength={32}
-              value={confirmation}
-              onChange={(e) => setConfirmation(e.target.value)}
-              placeholder="Confirmer le mot de passe"
-            />
+            <div className="password-container">
+              <input
+                className="w3-input w3-margin-bottom"
+                type={voirMdp ? 'text' : 'password'}
+                id="confirmation"
+                name="confirmation"
+                minLength={8}
+                maxLength={32}
+                value={confirmation}
+                onChange={(e) => setConfirmation(e.target.value)}
+                placeholder="Confirmer le mot de passe"
+              />
+
+              <button
+                type="button"
+                onClick={() => setVoirMdp(!voirMdp)}
+                className="password-toggle"
+              >
+                {voirMdp ? <Eye size={20} /> : <EyeOff size={20} />}
+              </button>
+            </div>
             {erreur && (
               <p className="w3-text-red">{erreur}</p>
             )}
@@ -233,7 +267,7 @@ export default function ModifierProfil() {
               {t('profil.enregistrer')}
             </button>
             <a
-              href={`mailto:support@ceri-justwatch.fr?subject=${encodeURIComponent(`Demande de mes données compte #${idCompte}`)}`}
+              href="mailto:support@ceri-justwatch.fr?subject=Demande%20de%20mes%20donn%C3%A9es"
               className="w3-button w3-block w3-round w3-margin-top btn-blaze"
             >
               {t('profil.demanderDonnees')}
@@ -245,7 +279,60 @@ export default function ModifierProfil() {
             >
               {t('profil.supprimer')}
             </button>
+            {demanderMotDePasse && (
+            <div className="w3-container w3-padding-16">
+              <div className="card-dark w3-padding-16">
+                <h3>Confirmer la suppression</h3>
 
+                <p>
+                  Pour supprimer définitivement votre compte,
+                  veuillez saisir votre mot de passe.
+                </p>
+
+                <div className="password-container">
+                  <input
+                    className="w3-input w3-margin-bottom"
+                    type={voirMdpSuppression ? 'text' : 'password'}
+                    value={motDePasseSuppression}
+                    onChange={(e) => setMotDePasseSuppression(e.target.value)}
+                    placeholder="Votre mot de passe"
+                  />
+
+                  <button
+                    type="button"
+                    onClick={() => setVoirMdpSuppression(!voirMdpSuppression)}
+                    className="password-toggle"
+                  >
+                    {voirMdpSuppression ? <Eye size={20} /> : <EyeOff size={20} />}
+                  </button>
+                </div>
+
+                {erreur && (
+                  <p className="w3-text-red">{erreur}</p>
+                )}
+
+                <button
+                  type="button"
+                  onClick={confirmerSuppression}
+                  className="w3-button w3-block w3-round w3-red"
+                >
+                  Confirmer la suppression
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    setDemanderMotDePasse(false);
+                    setMotDePasseSuppression('');
+                    setErreur('');
+                  }}
+                  className="w3-button w3-block w3-round w3-margin-top"
+                >
+                  Annuler
+                </button>
+              </div>
+            </div>
+          )}
             </form>
           </div>
         </div>
