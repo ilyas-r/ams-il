@@ -114,7 +114,7 @@ export function initVideoSync(io) {
             where: {
               idSalon_rang: {
                 idSalon: acces.salonId,
-                rang: 0,
+                rang: 1,
               },
             },
           });
@@ -162,21 +162,21 @@ export function initVideoSync(io) {
       salon.currentTime = 0;
       salon.updatedAt = Date.now();
 
-      // Enregistre la vidéo en cours dans la table video (rang 0)
+      // Enregistre la vidéo en cours dans la table video (rang 1)
       if (salonIdBdd) {
         try {
           await prisma.video.upsert({
             where: {
               idSalon_rang: {
                 idSalon: salonIdBdd,
-                rang: 0,
+                rang: 1,
               },
             },
             update: { url: urlBrute },
             create: {
               idSalon: salonIdBdd,
               url: urlBrute,
-              rang: 0,
+              rang: 1,
             },
           });
         } catch (err) {
