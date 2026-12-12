@@ -35,10 +35,10 @@ async function requete(chemin, options = {}) {
   return data;
 }
 
-export function creerSalon(nom) {
+export function creerSalon(nom, slots) {
   return requete('/api/salons', {
     method: 'POST',
-    body: JSON.stringify({ nom }),
+    body: JSON.stringify({ nom, slots }),
   });
 }
 

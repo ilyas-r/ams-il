@@ -11,6 +11,7 @@ import cors from 'cors';
 import jwt from 'jsonwebtoken';
 import {
   validerNomSalon,
+  validerSlotsSalon,
   genererCodeSalon,
   formaterSalon,
   validerPseudoMembre,
@@ -230,6 +231,14 @@ app.post('/api/salons', verifierToken, async (req, res) => {
       return res.status(400).json({ erreur: resultat.erreur });
     }
 
+    const resultatSlots = validerSlotsSalon(
+      req.body ? req.body.slots : undefined
+    );
+
+    if (!resultatSlots.valide) {
+      return res.status(400).json({ erreur: resultatSlots.erreur });
+    }
+
     // On retente la génération du code en cas de collision (très rare).
     for (let tentative = 0; tentative < 5; tentative += 1) {
       const code = genererCodeSalon();
@@ -241,6 +250,7 @@ app.post('/api/salons', verifierToken, async (req, res) => {
             nom: resultat.nom,
             code,
             status: 1,
+            slots: resultatSlots.slots,
           },
         });
 
