@@ -11,6 +11,14 @@ const timersSuppressionSalon = new Map();
 // Cas F5 : évite de supprimer le salon parce que le seul utilisateur recharge la page.
 const DELAI_SUPP_SALON_VIDE = 10_000;
 
+// Nettoyage de sécurité : un salon créé mais jamais rejoint (ou dont la
+// suppression a été perdue lors d'un redémarrage) ne doit pas rester
+// indéfiniment. On lui laisse un délai pour que le lien d'invitation puisse
+// être partagé et utilisé.
+const DELAI_GRACE_SALON_JAMAIS_ACTIF = 10 * 60_000;
+const INTERVALLE_NETTOYAGE_SALONS = 60_000;
+const DELAI_PREMIER_NETTOYAGE = 30_000;
+
 // Annule la suppression différée si quelqu'un rejoint le salon ou si le créateur le supprime.
 function annulerSuppressionDifferee(code) {
   const timer = timersSuppressionSalon.get(code);
@@ -33,13 +41,69 @@ function planifierSuppressionSiVide(code) {
     try {
       // La suppression du salon supprime aussi ses membres, messages, vidéos
       // et bannissements (ON DELETE CASCADE).
-      await prisma.salon.deleteMany({ where: { code } });
+      // Un salon suspendu (status 0) est conservé : ses membres peuvent revenir
+      // et seul le créateur peut le supprimer.
+      const resultat = await prisma.salon.deleteMany({
+        where: { code, status: 1 },
+      });
+
+      if (resultat.count > 0) {
+        console.log(`[presence] salon vide supprimé automatiquement : ${code}`);
+      }
     } catch (err) {
       console.error('[presence] suppression auto (salon vide) :', err.message);
     }
   }, DELAI_SUPP_SALON_VIDE);
 
   timersSuppressionSalon.set(code, timer);
+  console.log(
+    `[presence] salon vide ${code} : suppression programmée dans ${
+      DELAI_SUPP_SALON_VIDE / 1000
+    } s.`
+  );
+}
+
+// Supprime les salons vides qui ont échappé à la suppression différée :
+// - salon créé mais jamais rejoint ;
+// - salon dont le dernier membre est parti pendant un redémarrage du serveur.
+// Les salons avec au moins une personne connectée sont toujours conservés.
+async function nettoyerSalonsSansMembresEnLigne() {
+  try {
+    const seuil = new Date(Date.now() - DELAI_GRACE_SALON_JAMAIS_ACTIF);
+    const salons = await prisma.salon.findMany({
+      where: { status: 1, createdAt: { lt: seuil } },
+      select: { idSalon: true, code: true },
+    });
+
+    for (const salon of salons) {
+      if (listerSessionsEnLigne(salon.code).length > 0) continue;
+
+      const resultat = await prisma.salon.deleteMany({
+        where: { idSalon: salon.idSalon, status: 1 },
+      });
+
+      if (resultat.count > 0) {
+        console.log(
+          `[presence] salon inactif supprimé automatiquement : ${salon.code}`
+        );
+      }
+    }
+  } catch (err) {
+    console.error('[presence] nettoyage des salons inactifs :', err.message);
+  }
+}
+
+function demarrerNettoyageSalonsInactifs() {
+  const lancer = () => {
+    nettoyerSalonsSansMembresEnLigne();
+  };
+
+  // On laisse d'abord aux clients le temps de se reconnecter après un
+  // redémarrage du serveur, sinon leurs salons seraient vus comme vides.
+  setTimeout(() => {
+    lancer();
+    setInterval(lancer, INTERVALLE_NETTOYAGE_SALONS);
+  }, DELAI_PREMIER_NETTOYAGE);
 }
 
 function registreSalon(code) {
@@ -359,6 +423,8 @@ export async function fermerSalonEnLigne(io, code) {
 }
 
 export function initPresence(io) {
+  demarrerNettoyageSalonsInactifs();
+
   io.on('connection', (socket) => {
     socket.on('disconnect', async () => {
       const salon = socket.data.salon;
@@ -379,6 +445,8 @@ export function initPresence(io) {
         salon.sessionId
       );
 
+      let statutSalon = null;
+
       if (!encoreEnLigne) {
         try {
           const salonBdd = await prisma.salon.findUnique({
@@ -386,11 +454,13 @@ export function initPresence(io) {
             select: { status: true },
           });
 
+          statutSalon = salonBdd ? salonBdd.status : null;
+
           // Comme dans l'ancien sockets/membres.js : le membre qui quitte le
           // salon est retiré de la liste. Pour un salon fermé, on conserve
           // l'inscription afin qu'il puisse revenir (elle reste masquée par
           // le filtre de présence de l'API).
-          if (salonBdd && salonBdd.status === 1) {
+          if (statutSalon === 1) {
             await prisma.membreSalon.deleteMany({
               where: {
                 idSalon: salon.salonId,
@@ -429,8 +499,12 @@ export function initPresence(io) {
       // une liste déjà à jour.
       diffuserPresence(io, salon.code);
 
-      // Si personne dans le salon, on programme sa suppression.
-      if (listerSessionsEnLigne(salon.code).length === 0) {
+      // Si personne dans le salon ouvert, on programme sa suppression.
+      // Un salon suspendu est conservé jusqu'à ce que le créateur le supprime.
+      if (
+        statutSalon === 1 &&
+        listerSessionsEnLigne(salon.code).length === 0
+      ) {
         planifierSuppressionSiVide(salon.code);
       }
 

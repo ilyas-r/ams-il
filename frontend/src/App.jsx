@@ -5,6 +5,7 @@ import Login from './pages/Login';
 import Video from './pages/Video';
 import Inscription from './pages/Inscription';
 import Support from './pages/Support';
+import PlanDuSite from './pages/PlanDuSite';
 import InscriptionReussie from './pages/InscriptionReussie';
 import ConnexionReussie from './pages/ConnexionReussie';
 import ModifierProfil from './pages/ModifierProfil';
@@ -21,6 +22,7 @@ export default function App() {
           <Route path="/video" element={<Video />} />
           <Route path="/inscription" element={<Inscription />} />
           <Route path="/support" element={<Support />} />
+          <Route path="/plan-du-site" element={<PlanDuSite />} />
           <Route path="/inscription-reussie" element={<InscriptionReussie />} />
           <Route path="/connexion-reussie" element={<ConnexionReussie />} />
           <Route path="/modifier-profil" element={<ModifierProfil />} />

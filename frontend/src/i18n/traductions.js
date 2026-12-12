@@ -216,6 +216,27 @@ export const traductions = {
 
     // Lecteur vidéo
     'player.placeholder': 'Collez un lien YouTube ci-dessus',
+
+    // Plan du site
+    'plan.titre': 'PLAN DU SITE',
+    'plan.sousTitre': 'Accédez rapidement à toutes les pages de JustWatch.',
+    'plan.secPrincipal': 'Navigation principale',
+    'plan.secCompte': 'Compte utilisateur',
+    'plan.secSalons': 'Salons de visionnage',
+    'plan.accueil': 'Accueil',
+    'plan.accueilDesc': 'Présentation de JustWatch, création et accès rapide à un salon.',
+    'plan.support': 'Support / FAQ',
+    'plan.supportDesc': 'Questions fréquentes et coordonnées de contact.',
+    'plan.plan': 'Plan du site',
+    'plan.planDesc': "Vue d'ensemble de toutes les pages du site.",
+    'plan.connexion': 'Connexion',
+    'plan.connexionDesc': 'Se connecter à son compte existant.',
+    'plan.inscription': 'Inscription',
+    'plan.inscriptionDesc': 'Créer un nouveau compte utilisateur.',
+    'plan.profil': 'Mon compte / Profil',
+    'plan.profilDesc': 'Modifier ses informations ou supprimer son compte (connecté).',
+    'plan.mesSalons': 'Mes salons',
+    'plan.mesSalonsDesc': 'Gérer les salons créés (ouvrir, suspendre, supprimer) (connecté).',
   },
 
   en: {
@@ -431,6 +452,27 @@ export const traductions = {
 
     // Video player
     'player.placeholder': 'Paste a YouTube link above',
+
+    // Sitemap
+    'plan.titre': 'SITEMAP',
+    'plan.sousTitre': 'Quickly access all pages on JustWatch.',
+    'plan.secPrincipal': 'Main navigation',
+    'plan.secCompte': 'User account',
+    'plan.secSalons': 'Watch rooms',
+    'plan.accueil': 'Home',
+    'plan.accueilDesc': 'About JustWatch, create or join a room quickly.',
+    'plan.support': 'Support / FAQ',
+    'plan.supportDesc': 'Frequently asked questions and contact details.',
+    'plan.plan': 'Sitemap',
+    'plan.planDesc': 'Overview of all pages on the site.',
+    'plan.connexion': 'Log in',
+    'plan.connexionDesc': 'Sign in to an existing account.',
+    'plan.inscription': 'Sign up',
+    'plan.inscriptionDesc': 'Create a new user account.',
+    'plan.profil': 'My account / Profile',
+    'plan.profilDesc': 'Edit your details or delete your account (logged in).',
+    'plan.mesSalons': 'My rooms',
+    'plan.mesSalonsDesc': 'Manage the rooms you created (logged in).',
   },
 };
 
