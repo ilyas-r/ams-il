@@ -1,5 +1,6 @@
 import 'dotenv/config';
 import express from 'express';
+import { randomUUID } from 'node:crypto';
 import { prisma, testerConnexion, fermerConnexion } from './prisma.js';
 import http from 'node:http';
 import { Server } from 'socket.io';
@@ -223,20 +224,43 @@ app.delete('/api/profil', verifierToken, async (req, res) => {
 });
 
 // Création d'un salon.
+// Le créateur est automatiquement inscrit comme membre du salon.
 app.post('/api/salons', verifierToken, async (req, res) => {
   try {
-    const resultat = validerNomSalon(req.body ? req.body.nom : undefined);
+    const corps = req.body || {};
+    const resultat = validerNomSalon(corps.nom);
 
     if (!resultat.valide) {
       return res.status(400).json({ erreur: resultat.erreur });
     }
 
-    const resultatSlots = validerSlotsSalon(
-      req.body ? req.body.slots : undefined
-    );
+    const resultatSlots = validerSlotsSalon(corps.slots);
 
     if (!resultatSlots.valide) {
       return res.status(400).json({ erreur: resultatSlots.erreur });
+    }
+
+    const sessionId = typeof corps.sessionId === 'string'
+      ? corps.sessionId.trim()
+      : '';
+
+    if (sessionId !== '' && !estSessionValide(sessionId)) {
+      return res.status(400).json({ erreur: 'Session invalide.' });
+    }
+
+    // Un client peut ne pas fournir de session (ancienne version du frontend).
+    // On en génère une pour que le créateur soit tout de même inscrit.
+    const sessionIdMembre = sessionId === '' ? randomUUID() : sessionId;
+
+    const compte = await prisma.compte.findUnique({
+      where: { idCompte: req.id_compte },
+      select: { pseudo: true },
+    });
+
+    if (!compte) {
+      return res.status(401).json({
+        erreur: 'Compte introuvable. Reconnecte-toi.'
+      });
     }
 
     // On retente la génération du code en cas de collision (très rare).
@@ -251,6 +275,15 @@ app.post('/api/salons', verifierToken, async (req, res) => {
             code,
             status: 1,
             slots: resultatSlots.slots,
+            // Le créateur rejoint le salon dès sa création : l'inscription
+            // est créée en même temps que le salon.
+            membres: {
+              create: {
+                idCompte: req.id_compte,
+                pseudo: compte.pseudo,
+                sessionId: sessionIdMembre,
+              },
+            },
           },
         });
 
