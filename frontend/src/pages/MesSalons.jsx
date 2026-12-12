@@ -1,6 +1,10 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { changerStatutSalon, mesSalons } from '../services/salons';
+import {
+  changerStatutSalon,
+  mesSalons,
+  supprimerSalon,
+} from '../services/salons';
 import { useLangue } from '../i18n/useLangue';
 import { traduire } from '../i18n/traductions';
 
@@ -17,6 +21,7 @@ export default function MesSalons() {
   const [chargement, setChargement] = useState(true);
   const [erreur, setErreur] = useState('');
   const [statutEnCours, setStatutEnCours] = useState(null);
+  const [suppressionEnCours, setSuppressionEnCours] = useState(null);
 
   async function basculerStatut(salon) {
     setErreur('');
@@ -37,6 +42,26 @@ export default function MesSalons() {
       setErreur(err.message);
     } finally {
       setStatutEnCours(null);
+    }
+  }
+
+  async function supprimer(salon) {
+    if (!window.confirm(t('mesSalons.confirmSupprimer', { nom: salon.nom }))) {
+      return;
+    }
+
+    setErreur('');
+    setSuppressionEnCours(salon.id_salon);
+
+    try {
+      await supprimerSalon(salon.code);
+      setSalons((precedents) =>
+        precedents.filter((element) => element.id_salon !== salon.id_salon)
+      );
+    } catch (err) {
+      setErreur(err.message);
+    } finally {
+      setSuppressionEnCours(null);
     }
   }
 
@@ -138,6 +163,20 @@ export default function MesSalons() {
                 disabled={statutEnCours === salon.id_salon}
               >
                 {salon.status === 1 ? t('mesSalons.fermer') : t('mesSalons.rouvrir')}
+              </button>
+
+              <button
+                type="button"
+                className="w3-button w3-round w3-block w3-margin-top moderation-btn-danger"
+                onClick={() => supprimer(salon)}
+                disabled={
+                  suppressionEnCours === salon.id_salon ||
+                  statutEnCours === salon.id_salon
+                }
+              >
+                {suppressionEnCours === salon.id_salon
+                  ? t('mesSalons.suppression')
+                  : t('mesSalons.supprimer')}
               </button>
             </div>
           ))}
