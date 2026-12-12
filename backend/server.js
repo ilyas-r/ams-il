@@ -1,5 +1,6 @@
 import 'dotenv/config';
 import express from 'express';
+import { randomUUID } from 'node:crypto';
 import { prisma, testerConnexion, fermerConnexion } from './prisma.js';
 import http from 'node:http';
 import { Server } from 'socket.io';
@@ -11,6 +12,7 @@ import cors from 'cors';
 import jwt from 'jsonwebtoken';
 import {
   validerNomSalon,
+  validerSlotsSalon,
   genererCodeSalon,
   formaterSalon,
   validerPseudoMembre,
@@ -248,12 +250,43 @@ app.delete('/api/profil', verifierToken, async (req, res) => {
 });
 
 // Création d'un salon.
+// Le créateur est automatiquement inscrit comme membre du salon.
 app.post('/api/salons', verifierToken, async (req, res) => {
   try {
-    const resultat = validerNomSalon(req.body ? req.body.nom : undefined);
+    const corps = req.body || {};
+    const resultat = validerNomSalon(corps.nom);
 
     if (!resultat.valide) {
       return res.status(400).json({ erreur: resultat.erreur });
+    }
+
+    const resultatSlots = validerSlotsSalon(corps.slots);
+
+    if (!resultatSlots.valide) {
+      return res.status(400).json({ erreur: resultatSlots.erreur });
+    }
+
+    const sessionId = typeof corps.sessionId === 'string'
+      ? corps.sessionId.trim()
+      : '';
+
+    if (sessionId !== '' && !estSessionValide(sessionId)) {
+      return res.status(400).json({ erreur: 'Session invalide.' });
+    }
+
+    // Un client peut ne pas fournir de session (ancienne version du frontend).
+    // On en génère une pour que le créateur soit tout de même inscrit.
+    const sessionIdMembre = sessionId === '' ? randomUUID() : sessionId;
+
+    const compte = await prisma.compte.findUnique({
+      where: { idCompte: req.id_compte },
+      select: { pseudo: true },
+    });
+
+    if (!compte) {
+      return res.status(401).json({
+        erreur: 'Compte introuvable. Reconnecte-toi.'
+      });
     }
 
     // On retente la génération du code en cas de collision (très rare).
@@ -267,6 +300,16 @@ app.post('/api/salons', verifierToken, async (req, res) => {
             nom: resultat.nom,
             code,
             status: 1,
+            slots: resultatSlots.slots,
+            // Le créateur rejoint le salon dès sa création : l'inscription
+            // est créée en même temps que le salon.
+            membres: {
+              create: {
+                idCompte: req.id_compte,
+                pseudo: compte.pseudo,
+                sessionId: sessionIdMembre,
+              },
+            },
           },
         });
 
@@ -618,16 +661,24 @@ app.get('/api/salons/:code/membres', async (req, res) => {
 
     const enLigne = new Set(listerSessionsEnLigne(salon.code));
 
+    // La table membre_salon conserve l'inscription tant que la personne est
+    // dans le salon : elle est supprimée au départ (comme dans l'ancien
+    // sockets/membres.js). On filtre quand même par présence pour ne jamais
+    // afficher une ligne obsolète (reconnexion en cours, salon fermé, etc.).
+    const membresConnectes = membres.filter((membre) =>
+      enLigne.has(membre.sessionId)
+    );
+
     return res.json({
       peut_moderer: peutModerer,
-      membres: membres.map((membre) => ({
+      membres: membresConnectes.map((membre) => ({
         id_membre: membre.idMembre,
         pseudo: membre.pseudo,
         id_compte: membre.idCompte,
         session_id: membre.sessionId,
         est_createur:
           membre.idCompte !== null && membre.idCompte === salon.idCompte,
-        en_ligne: enLigne.has(membre.sessionId),
+        en_ligne: true,
         created_at: membre.createdAt,
       })),
       bannis: bannissements.map((bannissement) => ({
@@ -722,42 +773,8 @@ app.post('/api/salons/:code/membres/:idMembre/bannir', verifierToken, async (req
   }
 });
 
-// Lever un bannissement.
-app.delete('/api/salons/:code/bannis/:idBannissement', verifierToken, async (req, res) => {
-  try {
-    const salon = await chargerSalonCreateur(req, res);
-    if (!salon) return;
-
-    const idBannissement = Number(req.params.idBannissement);
-
-    if (!Number.isInteger(idBannissement) || idBannissement <= 0) {
-      return res.status(400).json({ erreur: 'Bannissement invalide.' });
-    }
-
-    const bannissement = await prisma.bannissement.findFirst({
-      where: { idBannissement, idSalon: salon.idSalon },
-    });
-
-    if (!bannissement) {
-      return res.status(404).json({ erreur: 'Bannissement introuvable.' });
-    }
-
-    await prisma.bannissement.delete({
-      where: { idBannissement: bannissement.idBannissement },
-    });
-
-    return res.json({
-      message: `${bannissement.pseudo} peut de nouveau rejoindre le salon.`,
-    });
-
-  } catch (err) {
-    console.error('[levée bannissement]', err.message);
-
-    return res.status(500).json({
-      erreur: 'Impossible de lever ce bannissement.'
-    });
-  }
-});
+// Un bannissement est définitif : aucune route ne permet de le lever.
+// (La route DELETE /bannis/:idBannissement a été volontairement supprimée.)
 
 // Ouvrir ou fermer un salon (créateur uniquement).
 // 1 = ouvert (on peut rejoindre), 0 = fermé (plus de nouveaux membres).
@@ -936,7 +953,7 @@ app.post('/api/connexion', async (req, res) => {
     const token = jwt.sign(
       { id_compte: utilisateur.idCompte },
       process.env.JWT_SECRET,
-      { expiresIn: '1h' }
+      { expiresIn: '12h' }
     );
 
     return res.json({

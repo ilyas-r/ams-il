@@ -2,18 +2,19 @@ import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { rejoindreSalon } from '../services/salons';
 import { obtenirSessionId } from '../services/session';
+import { genererPseudoInvite } from '../utils/pseudo';
 import { useLangue } from '../i18n/useLangue';
 
 // Formulaire de connexion à un salon.
 // - connecté : le pseudo du compte est utilisé ;
-// - invité : la personne choisit son pseudo.
+// - invité : un pseudo aléatoire est généré automatiquement.
 export default function RejoindreSalon({ codeInitial = '', afficherCode = true }) {
   const navigate = useNavigate();
   const { t } = useLangue();
 
   const [connecte, setConnecte] = useState(!!localStorage.getItem('token'));
   const [code, setCode] = useState(codeInitial);
-  const [pseudo, setPseudo] = useState('');
+  const [pseudo] = useState(genererPseudoInvite);
   const [erreur, setErreur] = useState('');
   const [chargement, setChargement] = useState(false);
 
@@ -42,11 +43,6 @@ export default function RejoindreSalon({ codeInitial = '', afficherCode = true }
     }
 
     const pseudoPropre = pseudo.trim();
-
-    if (!connecte && pseudoPropre === '') {
-      setErreur(t('rejoindre.erreurPseudo'));
-      return;
-    }
 
     setChargement(true);
 
@@ -87,18 +83,9 @@ export default function RejoindreSalon({ codeInitial = '', afficherCode = true }
       )}
 
       {!connecte && (
-        <div className="w3-margin-bottom">
-          <label htmlFor="pseudo-invite">{t('rejoindre.pseudoLabel')}</label>
-          <input
-            id="pseudo-invite"
-            className="w3-input"
-            type="text"
-            placeholder={t('rejoindre.pseudoPlaceholder')}
-            value={pseudo}
-            onChange={(e) => setPseudo(e.target.value)}
-            maxLength={16}
-          />
-        </div>
+        <p className="salon-info">
+          {t('rejoindre.pseudoGenere')} <strong>{pseudo}</strong>
+        </p>
       )}
 
       {connecte && (

@@ -53,7 +53,7 @@ export default function Inscription() {
             return; 
             }
 
-            const response = await fetch('http://localhost:3000/api/inscription', {  /* Voir fetch() pour envoyer les données vers le back */
+            const response = await fetch('/api/inscription', {  /* Voir fetch() pour envoyer les données vers le back */
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json'

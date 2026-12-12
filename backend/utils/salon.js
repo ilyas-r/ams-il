@@ -3,6 +3,9 @@ import { randomInt } from 'node:crypto';
 export const NOM_SALON_MIN = 4;
 export const NOM_SALON_MAX = 32;
 export const CODE_SALON_LONGUEUR = 8;
+export const SLOTS_MIN = 2;
+export const SLOTS_MAX = 10;
+export const SLOTS_DEFAUT = 4;
 
 // Alphabet sans caractères ambigus (I, O, 0, 1) pour éviter les confusions
 // quand un membre recopie un code d'invitation à la main.
@@ -51,6 +54,29 @@ export function validerNomSalon(nom) {
   }
 
   return { valide: true, nom: nomNettoye };
+}
+
+/**
+ * Valide le nombre maximal de places d'un salon.
+ * Absent (undefined/null) ou chaîne vide : on applique la valeur par défaut.
+ * @param {unknown} slots
+ * @returns {{ valide: true, slots: number } | { valide: false, erreur: string }}
+ */
+export function validerSlotsSalon(slots) {
+  if (slots === undefined || slots === null || slots === '') {
+    return { valide: true, slots: SLOTS_DEFAUT };
+  }
+
+  const nombre = typeof slots === 'number' ? slots : Number(slots);
+
+  if (!Number.isInteger(nombre) || nombre < SLOTS_MIN || nombre > SLOTS_MAX) {
+    return {
+      valide: false,
+      erreur: `Le nombre de places doit être un entier entre ${SLOTS_MIN} et ${SLOTS_MAX}.`,
+    };
+  }
+
+  return { valide: true, slots: nombre };
 }
 
 /**
@@ -128,6 +154,7 @@ export function formaterSalon(salon) {
     nom: salon.nom,
     code: salon.code,
     status: salon.status,
+    slots: salon.slots ?? SLOTS_DEFAUT,
     created_at: salon.createdAt ?? salon.created_at,
   };
 }

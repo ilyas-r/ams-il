@@ -480,6 +480,159 @@ label {
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
 }
 
+/* LISTE DE LECTURE */
+.jw-playlist {
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+
+.jw-playlist-titre {
+  margin: 0 0 10px;
+  font-size: 20px;
+  letter-spacing: 1px;
+}
+
+.jw-playlist-vide,
+.jw-playlist-note {
+  color: var(--text-muted);
+  font-size: 14px;
+  margin: 0 0 10px;
+}
+
+.jw-playlist-liste {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 320px;
+  overflow-y: auto;
+}
+
+.jw-playlist-liste::-webkit-scrollbar {
+  width: 6px;
+}
+
+.jw-playlist-liste::-webkit-scrollbar-thumb {
+  background-color: #444;
+  border-radius: 999px;
+}
+
+@supports not selector(::-webkit-scrollbar) {
+  .jw-playlist-liste {
+    scrollbar-width: thin;
+    scrollbar-color: #444444 transparent;
+  }
+}
+
+.jw-playlist-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background-color: rgba(255, 255, 255, 0.03);
+}
+
+.jw-playlist-item-courante {
+  border-color: rgba(255, 170, 0, 0.5);
+  background-color: rgba(255, 170, 0, 0.08);
+}
+
+.jw-playlist-rang {
+  flex: none;
+  width: 18px;
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+.jw-playlist-vignette {
+  flex: none;
+  width: 80px;
+  height: 45px;
+  object-fit: cover;
+  border-radius: 4px;
+  background-color: #000;
+}
+
+.jw-playlist-infos {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.jw-playlist-entete {
+  display: flex;
+  gap: 6px;
+}
+
+.jw-playlist-badge {
+  width: fit-content;
+  padding: 1px 7px;
+  border: 1px solid rgba(255, 170, 0, 0.5);
+  border-radius: 999px;
+  color: var(--blaze-yellow);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+
+.jw-playlist-lien {
+  color: var(--text-main);
+  font-size: 13px;
+  text-decoration: none;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.jw-playlist-lien:hover {
+  color: var(--blaze-yellow);
+  text-decoration: underline;
+}
+
+.jw-playlist-actions {
+  flex: none;
+  display: flex;
+  gap: 4px;
+}
+
+.jw-playlist-btn {
+  padding: 4px 9px;
+  border: 1px solid var(--border) !important;
+  background-color: transparent !important;
+  color: var(--text-main) !important;
+  font-size: 13px;
+}
+
+.jw-playlist-btn:hover:not(:disabled) {
+  border-color: var(--blaze-yellow) !important;
+  background-color: transparent !important;
+  color: var(--blaze-yellow) !important;
+}
+
+.jw-playlist-btn-danger {
+  border-color: rgba(248, 113, 113, 0.5) !important;
+  color: #f87171 !important;
+}
+
+.jw-playlist-btn-danger:hover:not(:disabled) {
+  border-color: #f87171 !important;
+  color: #fca5a5 !important;
+}
+
+.jw-playlist-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
 /* PARTAGE DU SALON */
 .jw-share-bar {
   display: flex;

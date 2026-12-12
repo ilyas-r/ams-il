@@ -1,6 +1,6 @@
 import { traduire } from '../i18n/traductions';
 
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000';
+const API_URL = import.meta.env.VITE_API_URL || '';
 
 function jeton() {
   return localStorage.getItem('token');
@@ -26,6 +26,14 @@ async function requete(chemin, options = {}) {
 
   const data = await reponse.json().catch(() => ({}));
 
+  // Si le jeton expire, on renvoie vers la page de connexion.
+  if (reponse.status === 401 && token) {
+    localStorage.removeItem('token');
+    localStorage.removeItem('utilisateur');
+    window.dispatchEvent(new Event('connexion'));
+    window.location.assign('/login');
+  }
+
   if (!reponse.ok) {
     const erreur = new Error(data.erreur || traduire('common.erreurServeur'));
     erreur.status = reponse.status;
@@ -35,10 +43,10 @@ async function requete(chemin, options = {}) {
   return data;
 }
 
-export function creerSalon(nom) {
+export function creerSalon(nom, slots, sessionId) {
   return requete('/api/salons', {
     method: 'POST',
-    body: JSON.stringify({ nom }),
+    body: JSON.stringify({ nom, slots, sessionId }),
   });
 }
 
@@ -78,13 +86,6 @@ export function bannirMembre(code, idMembre) {
   return requete(
     `/api/salons/${encodeURIComponent(code)}/membres/${idMembre}/bannir`,
     { method: 'POST' }
-  );
-}
-
-export function debannirMembre(code, idBannissement) {
-  return requete(
-    `/api/salons/${encodeURIComponent(code)}/bannis/${idBannissement}`,
-    { method: 'DELETE' }
   );
 }
 

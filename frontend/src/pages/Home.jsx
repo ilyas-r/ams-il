@@ -1,13 +1,17 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { creerSalon } from '../services/salons';
+import { obtenirSessionId } from '../services/session';
 import RejoindreSalon from '../components/RejoindreSalon';
 import { useLangue } from '../i18n/useLangue';
+
+const OPTIONS_SLOTS = Array.from({ length: 9 }, (_, index) => index + 2);
 
 export default function Home() {
   const { t } = useLangue();
   const [connecte, setConnecte] = useState(!!localStorage.getItem('token'));
   const [nom, setNom] = useState('');
+  const [slots, setSlots] = useState(4);
   const [erreur, setErreur] = useState('');
   const [chargement, setChargement] = useState(false);
   const [salonCree, setSalonCree] = useState(null);
@@ -51,7 +55,7 @@ export default function Home() {
     setChargement(true);
 
     try {
-      const data = await creerSalon(nomNettoye);
+      const data = await creerSalon(nomNettoye, slots, obtenirSessionId());
       setSalonCree(data.salon);
       setNom('');
     } catch (err) {
@@ -110,6 +114,20 @@ export default function Home() {
                       onChange={(e) => setNom(e.target.value)}
                       maxLength={32}
                     />
+
+                    <label htmlFor="slots-salon">{t('home.nombrePlaces')}</label>
+                    <select
+                      id="slots-salon"
+                      className="w3-select w3-margin-bottom"
+                      value={slots}
+                      onChange={(e) => setSlots(Number(e.target.value))}
+                    >
+                      {OPTIONS_SLOTS.map((nombre) => (
+                        <option key={nombre} value={nombre}>
+                          {nombre}
+                        </option>
+                      ))}
+                    </select>
 
                     {!connecte && (
                       <p className="salon-info">

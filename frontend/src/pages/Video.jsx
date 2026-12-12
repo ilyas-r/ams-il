@@ -4,6 +4,7 @@ import ChatBox from '../components/ChatBox';
 import PanneauMembres from '../components/PanneauMembres';
 import PartageSalon from '../components/PartageSalon';
 import YouTubePlayer from '../components/YouTubePlayer';
+import ListeLecture from '../components/ListeLecture';
 import { useNotifications } from '../hooks/useNotifications';
 import { useVideoSync } from '../hooks/useVideoSync';
 import { getSalon } from '../services/salons';
@@ -16,8 +17,18 @@ export default function Video() {
 
   const [lienVideo, setLienVideo] = useState('');
   const [salon, setSalon] = useState(null);
-  const { socket, estConnecte, etatVideo, erreur, exclusion, chargerVideo } =
-    useVideoSync(roomId);
+  const {
+    socket,
+    estConnecte,
+    etatVideo,
+    playlist,
+    estCreateur,
+    erreur,
+    exclusion,
+    ajouterVideo,
+    supprimerVideo,
+    reordonnerPlaylist,
+  } = useVideoSync(roomId);
   const { notifications } = useNotifications(socket);
 
   useEffect(() => {
@@ -38,7 +49,7 @@ export default function Video() {
 
   function handleSubmit(event) {
     event.preventDefault();
-    if (chargerVideo(lienVideo)) {
+    if (ajouterVideo(lienVideo)) {
       setLienVideo('');
     }
   }
@@ -91,24 +102,37 @@ export default function Video() {
             </span>
           </div>
 
-          <form onSubmit={handleSubmit} className="jw-url-form w3-margin-top w3-margin-bottom">
-            <input
-              className="w3-input jw-url-input"
-              type="text"
-              value={lienVideo}
-              onChange={(e) => setLienVideo(e.target.value)}
-              placeholder={t('video.lienPlaceholder')}
-            />
-            <button type="submit" className="w3-button w3-round btn-blaze" disabled={!estConnecte}>
-              {t('video.charger')}
-            </button>
-          </form>
+          {estCreateur ? (
+            <form onSubmit={handleSubmit} className="jw-url-form w3-margin-top w3-margin-bottom">
+              <input
+                className="w3-input jw-url-input"
+                type="text"
+                value={lienVideo}
+                onChange={(e) => setLienVideo(e.target.value)}
+                placeholder={t('video.lienPlaceholder')}
+              />
+              <button type="submit" className="w3-button w3-round btn-blaze" disabled={!estConnecte}>
+                {t('playlist.ajouter')}
+              </button>
+            </form>
+          ) : (
+            <p className="jw-playlist-note w3-margin-top w3-margin-bottom">
+              {t('playlist.seulCreateur')}
+            </p>
+          )}
 
           {erreur && <p className="jw-error-text">{erreur}</p>}
 
           <div className="jw-video w3-card w3-round-medium">
             <YouTubePlayer socket={socket} etatVideo={etatVideo} />
           </div>
+
+          <ListeLecture
+            playlist={playlist}
+            estCreateur={estCreateur}
+            onSupprimer={supprimerVideo}
+            onReordonner={reordonnerPlaylist}
+          />
 
           <PartageSalon roomId={roomId} />
         </div>

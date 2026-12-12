@@ -30,6 +30,7 @@ model Salon {
   nom       String   @db.VarChar(60)
   code      String   @unique @db.VarChar(8)
   status    Int      @default(1) @db.SmallInt
+  slots     Int      @default(4) @db.SmallInt
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
 
   compte   Compte        @relation(fields: [idCompte], references: [idCompte], onDelete: Cascade, onUpdate: NoAction, map: "fk_salon_compte")

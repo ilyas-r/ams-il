@@ -1,5 +1,7 @@
 import { useLangue } from '../i18n/useLangue';
 
+const QUESTIONS = [1, 2, 3, 4, 5, 6, 7, 8, 9];
+
 export default function Support() {
   const { t } = useLangue();
 
@@ -13,27 +15,12 @@ export default function Support() {
 
       <div className="card-dark w3-padding-32 support-card">
         <div className="w3-container">
-
-          <div className="support-item">
-            <h4 className="support-question">{t('support.q1')}</h4>
-            <p className="support-answer">{t('support.a1')}</p>
-          </div>
-
-          <div className="support-item">
-            <h4 className="support-question">{t('support.q2')}</h4>
-            <p className="support-answer"></p>
-          </div>
-
-          <div className="support-item">
-            <h4 className="support-question">{t('support.q3')}</h4>
-            <p className="support-answer"></p>
-          </div>
-
-          <div className="support-item">
-            <h4 className="support-question">{t('support.q4')}</h4>
-            <p className="support-answer">Youtube.com</p>
-          </div>
-
+          {QUESTIONS.map((item) => (
+            <div key={item} className="support-item">
+              <h4 className="support-question">{t(`support.q${item}`)}</h4>
+              <p className="support-answer">{t(`support.a${item}`)}</p>
+            </div>
+          ))}
         </div>
       </div>
 

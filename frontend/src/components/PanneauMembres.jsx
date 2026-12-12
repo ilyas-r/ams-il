@@ -1,15 +1,14 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   listerMembres,
   expulserMembre,
   bannirMembre,
-  debannirMembre,
 } from '../services/salons';
 import { obtenirSessionId } from '../services/session';
 import { socket } from '../services/socket';
 import { useLangue } from '../i18n/useLangue';
 
-// Liste des membres d'un salon.
+// Liste des membres actuellement connectés à un salon.
 // Les boutons Expulser / Bannir ne sont affichés qu'au créateur.
 export default function PanneauMembres({ code, actifSocket = false }) {
   const { t } = useLangue();
@@ -19,18 +18,28 @@ export default function PanneauMembres({ code, actifSocket = false }) {
   const [erreur, setErreur] = useState('');
   const [chargement, setChargement] = useState(true);
   const [actionEnCours, setActionEnCours] = useState(null);
+  const numeroRequete = useRef(0);
 
   const charger = useCallback(async () => {
+    // Plusieurs chargements peuvent se chevaucher (chargement initial et
+    // mises à jour temps réel). On ignore la réponse d'une requête devenue
+    // obsolète pour ne pas réafficher une liste périmée.
+    const numero = numeroRequete.current + 1;
+    numeroRequete.current = numero;
+
     try {
       const data = await listerMembres(code, obtenirSessionId());
+      if (numero !== numeroRequete.current) return;
+
       setMembres(data.membres || []);
       setBannis(data.bannis || []);
       setPeutModerer(!!data.peut_moderer);
       setErreur('');
     } catch (err) {
+      if (numero !== numeroRequete.current) return;
       setErreur(err.message);
     } finally {
-      setChargement(false);
+      if (numero === numeroRequete.current) setChargement(false);
     }
   }, [code]);
 
@@ -38,17 +47,24 @@ export default function PanneauMembres({ code, actifSocket = false }) {
     let annule = false;
 
     async function chargerInitial() {
+      const numero = numeroRequete.current + 1;
+      numeroRequete.current = numero;
+
       try {
         const data = await listerMembres(code, obtenirSessionId());
-        if (annule) return;
+        if (annule || numero !== numeroRequete.current) return;
+
         setMembres(data.membres || []);
         setBannis(data.bannis || []);
         setPeutModerer(!!data.peut_moderer);
         setErreur('');
       } catch (err) {
-        if (!annule) setErreur(err.message);
+        if (annule || numero !== numeroRequete.current) return;
+        setErreur(err.message);
       } finally {
-        if (!annule) setChargement(false);
+        if (!annule && numero === numeroRequete.current) {
+          setChargement(false);
+        }
       }
     }
 
@@ -59,7 +75,7 @@ export default function PanneauMembres({ code, actifSocket = false }) {
     };
   }, [code]);
 
-  // Mise à jour en temps réel (nouveaux membres, en ligne/hors ligne, expulsions) dès qu'un membre entre ou sort.
+  // Mise à jour en temps réel (arrivées, départs, expulsions) dès qu'un membre entre ou sort.
   useEffect(() => {
     if (!actifSocket) return undefined;
 
@@ -95,22 +111,6 @@ export default function PanneauMembres({ code, actifSocket = false }) {
         await expulserMembre(code, membre.id_membre);
       }
 
-      await charger();
-    } catch (err) {
-      setErreur(err.message);
-    } finally {
-      setActionEnCours(null);
-    }
-  }
-
-  async function leverBannissement(bannissement) {
-    if (!window.confirm(t('membres.confirmDebannir', { pseudo: bannissement.pseudo }))) return;
-
-    setActionEnCours(`b-${bannissement.id_bannissement}`);
-    setErreur('');
-
-    try {
-      await debannirMembre(code, bannissement.id_bannissement);
       await charger();
     } catch (err) {
       setErreur(err.message);
@@ -196,17 +196,7 @@ export default function PanneauMembres({ code, actifSocket = false }) {
               <li key={bannissement.id_bannissement} className="moderation-item">
                 <div className="moderation-identite">
                   <b>{bannissement.pseudo}</b>
-                </div>
-
-                <div className="moderation-actions">
-                  <button
-                    type="button"
-                    className="w3-button w3-round w3-small moderation-btn"
-                    onClick={() => leverBannissement(bannissement)}
-                    disabled={actionEnCours === `b-${bannissement.id_bannissement}`}
-                  >
-                    {t('membres.debannir')}
-                  </button>
+                  <span className="moderation-tag">{t('membres.definitif')}</span>
                 </div>
               </li>
             ))}

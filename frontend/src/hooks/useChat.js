@@ -1,29 +1,15 @@
 import { useEffect, useRef, useState } from 'react';
-import { obtenirSessionId } from '../services/session';
+import { obtenirPseudoLocal, obtenirSessionId } from '../services/session';
 import { useLangue } from '../i18n/useLangue';
 import { traduire } from '../i18n/traductions';
 
 const LONGUEUR_MAX_MESSAGE = 500;
 const DELAI_ANTISPAM_MS = 3000;
 
-function recupererPseudoLocal() {
-  try {
-    const brut = localStorage.getItem('utilisateur');
-    if (brut) {
-      const utilisateur = JSON.parse(brut);
-      if (utilisateur && utilisateur.pseudo) return utilisateur.pseudo;
-    }
-  } catch {
-    // Le serveur enverra le pseudo via chat:pseudo.
-  }
-
-  return '';
-}
-
 export function useChat(socket, roomId) {
   const { t } = useLangue();
   const [messages, setMessages] = useState([]);
-  const [pseudoActuel, setPseudoActuel] = useState(() => recupererPseudoLocal() || '');
+  const [pseudoActuel, setPseudoActuel] = useState(() => obtenirPseudoLocal() || '');
   const [erreurChat, setErreurChat] = useState('');
   const dernierEnvoiRef = useRef(0);
 
@@ -31,7 +17,12 @@ export function useChat(socket, roomId) {
     const sessionId = obtenirSessionId();
 
     function rejoindreChat() {
-      socket.emit('chat:join', { roomId, sessionId });
+      socket.emit('chat:join', {
+        roomId,
+        sessionId,
+        pseudo: obtenirPseudoLocal(),
+        token: localStorage.getItem('token') || null,
+      });
     }
 
     function onHistory(listeMessages) {

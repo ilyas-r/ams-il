@@ -43,7 +43,7 @@ export default function ModifierProfil() {
         }
       }
       try {
-        const response = await fetch('http://localhost:3000/api/profil', {
+        const response = await fetch('/api/profil', {
           headers: {
             Authorization: `Bearer ${token}`
           }
@@ -77,7 +77,7 @@ export default function ModifierProfil() {
     const token = localStorage.getItem('token');
 
     try {
-      const response = await fetch('http://localhost:3000/api/profil', {
+      const response = await fetch('/api/profil', {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
@@ -120,7 +120,7 @@ export default function ModifierProfil() {
   const token = localStorage.getItem('token');
 
   try {
-    const response = await fetch('http://localhost:3000/api/profil', {
+    const response = await fetch('/api/profil', {
       method: 'DELETE',
       headers: {
         Authorization: `Bearer ${token}`
@@ -230,6 +230,12 @@ export default function ModifierProfil() {
             >
               {t('profil.enregistrer')}
             </button>
+            <a
+              href={`mailto:support@ceri-justwatch.fr?subject=${encodeURIComponent(`Demande de mes données compte #${idCompte}`)}`}
+              className="w3-button w3-block w3-round w3-margin-top btn-blaze"
+            >
+              {t('profil.demanderDonnees')}
+            </a>
             <button
               type="button"
               onClick={supprimerProfil}

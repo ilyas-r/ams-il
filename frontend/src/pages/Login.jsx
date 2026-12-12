@@ -18,7 +18,7 @@ export default function Login() {
     const password = e.target.password.value;
 
     try {
-      const response = await fetch('http://localhost:3000/api/connexion', {
+      const response = await fetch('/api/connexion', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json'
