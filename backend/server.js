@@ -894,7 +894,7 @@ app.post('/api/connexion', async (req, res) => {
     const token = jwt.sign(
       { id_compte: utilisateur.idCompte },
       process.env.JWT_SECRET,
-      { expiresIn: '1h' }
+      { expiresIn: '12h' }
     );
 
     return res.json({
