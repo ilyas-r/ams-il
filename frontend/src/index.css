@@ -688,10 +688,36 @@ label {
 .moderation-liste {
   list-style: none;
   margin: 0;
-  padding: 0;
+  padding: 0 4px 0 0;
   display: flex;
   flex-direction: column;
   gap: 8px;
+  max-height: 240px;
+  overflow-y: auto;
+}
+
+.moderation-liste::-webkit-scrollbar {
+  width: 6px;
+}
+
+.moderation-liste::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.moderation-liste::-webkit-scrollbar-thumb {
+  background-color: #444444;
+  border-radius: 999px;
+}
+
+.moderation-liste::-webkit-scrollbar-thumb:hover {
+  background-color: #666666;
+}
+
+@supports not selector(::-webkit-scrollbar) {
+  .moderation-liste {
+    scrollbar-width: thin;
+    scrollbar-color: #444444 transparent;
+  }
 }
 
 .moderation-item {
