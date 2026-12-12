@@ -1,7 +1,10 @@
 import { Link } from 'react-router-dom';
 import { useState, useEffect } from 'react';
+import { useLangue } from '../i18n/useLangue';
+import { traduire } from '../i18n/traductions';
 
 export default function ModifierProfil() {
+  const { t } = useLangue();
   const [username, setUsername] = useState('');
   const [pseudo, setPseudo] = useState('');
   const [password, setPassword] = useState('');
@@ -30,8 +33,8 @@ export default function ModifierProfil() {
         setUsername(data.username);
         setPseudo(data.pseudo);
 
-      } catch (err) {
-        setErreur('Impossible de contacter le serveur.');
+      } catch {
+        setErreur(traduire('common.erreurServeur'));
       }
     }
 
@@ -72,14 +75,14 @@ export default function ModifierProfil() {
       setPassword('');
       setMessage(data.message);
 
-    } catch (err) {
-      setErreur('Impossible de contacter le serveur.');
+    } catch {
+      setErreur(t('common.erreurServeur'));
     }
   }
 
   async function supprimerProfil() {
   const confirmation = window.confirm(
-    'Attention ! Voulez-vous vraiment supprimer définitivement votre compte ?'
+    t('profil.confirmSuppression')
   );
 
   if (!confirmation) return;
@@ -108,37 +111,37 @@ export default function ModifierProfil() {
 
     setProfilSupprime(true);
 
-  } catch (err) {
-    setErreur('Impossible de contacter le serveur.');
+  } catch {
+    setErreur(t('common.erreurServeur'));
   }
 }
   return (
     <div className="w3-container w3-padding-64">
       {profilSupprime ? (
         <div className="card-dark w3-padding-32 login-card w3-center">
-          <h2>COMPTE SUPPRIMÉ</h2>
+          <h2>{t('profil.supprimeTitre')}</h2>
 
-          <p>Votre compte a bien été supprimé.</p>
-          <p>Nous espérons vous revoir bientôt !</p>
+          <p>{t('profil.supprimeTexte1')}</p>
+          <p>{t('profil.supprimeTexte2')}</p>
 
           <Link to="/" className="w3-button w3-round btn-blaze">
-            Retour à l'accueil
+            {t('common.retourAccueil')}
           </Link>
         </div>
       ) : (
       <div className="card-dark w3-padding-32 login-card">
 
         <div className="w3-container w3-center">
-          <h2>MODIFIER MON COMPTE</h2>
+          <h2>{t('profil.titre')}</h2>
           <p className="login-subtitle">
-            Modifiez les informations de votre compte
+            {t('profil.sousTitre')}
           </p>
         </div>
 
         <div className="w3-container">
           <form onSubmit={modifierProfil}>
 
-            <label>Username</label>
+            <label>{t('profil.username')}</label>
             <input
               className="w3-input w3-margin-bottom"
               type="text"
@@ -148,7 +151,7 @@ export default function ModifierProfil() {
               required
             />
 
-            <label>Pseudo</label>
+            <label>{t('profil.pseudo')}</label>
             <input
               className="w3-input w3-margin-bottom"
               type="text"
@@ -158,7 +161,7 @@ export default function ModifierProfil() {
               required
             />
 
-            <label>Nouveau mot de passe (facultatif)</label>
+            <label>{t('profil.nouveauMdp')}</label>
             <input
               className="w3-input w3-margin-bottom"
               type="password"
@@ -166,7 +169,7 @@ export default function ModifierProfil() {
               maxLength={32}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              placeholder="Laisser vide pour conserver l'ancien"
+              placeholder={t('profil.mdpPlaceholder')}
             />
 
             {erreur && (
@@ -181,14 +184,14 @@ export default function ModifierProfil() {
               type="submit"
               className="w3-button w3-block w3-round w3-margin-top btn-blaze"
             >
-              Enregistrer les modifications
+              {t('profil.enregistrer')}
             </button>
             <button
               type="button"
               onClick={supprimerProfil}
               className="w3-button w3-block w3-round w3-margin-top w3-red"
             >
-              Supprimer mon compte
+              {t('profil.supprimer')}
             </button>
 
             </form>

@@ -2,9 +2,12 @@ import { useEffect, useState } from 'react';
 import { socket } from '../services/socket';
 import { obtenirSessionId } from '../services/session';
 import { extraireIdYoutube } from '../utils/youtube';
+import { useLangue } from '../i18n/useLangue';
+import { traduire } from '../i18n/traductions';
 
 // Gère la connexion Socket.io et l'état de la vidéo synchronisée pour un salon.
 export function useVideoSync(roomId) {
+  const { t } = useLangue();
   const [estConnecte, setEstConnecte] = useState(socket.connected);
   const [etatVideo, setEtatVideo] = useState(null);
   const [erreur, setErreur] = useState('');
@@ -29,11 +32,11 @@ export function useVideoSync(roomId) {
     }
 
     function onVideoError(data) {
-      setErreur(data.message || 'Erreur lors du chargement de la vidéo.');
+      setErreur(data.message || traduire('video.erreurChargement'));
     }
 
     function onRefuse(data) {
-      setErreur((data && data.message) || "Impossible d'entrer dans ce salon.");
+      setErreur((data && data.message) || traduire('video.erreurEntrer'));
     }
 
     function onExpulse() {
@@ -72,7 +75,7 @@ export function useVideoSync(roomId) {
     setErreur('');
 
     if (!extraireIdYoutube(lien)) {
-      setErreur('Lien YouTube invalide. Seules les vidéos YouTube sont acceptées.');
+      setErreur(t('video.lienInvalide'));
       return false;
     }
 

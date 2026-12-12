@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { obtenirSessionId } from '../services/session';
+import { useLangue } from '../i18n/useLangue';
+import { traduire } from '../i18n/traductions';
 
 const LONGUEUR_MAX_MESSAGE = 500;
 const DELAI_ANTISPAM_MS = 3000;
@@ -19,6 +21,7 @@ function recupererPseudoLocal() {
 }
 
 export function useChat(socket, roomId) {
+  const { t } = useLangue();
   const [messages, setMessages] = useState([]);
   const [pseudoActuel, setPseudoActuel] = useState(() => recupererPseudoLocal() || '');
   const [erreurChat, setErreurChat] = useState('');
@@ -44,7 +47,7 @@ export function useChat(socket, roomId) {
     }
 
     function onError(data) {
-      setErreurChat(data && data.message ? data.message : "Erreur lors de l'envoi du message");
+      setErreurChat(data && data.message ? data.message : traduire('chat.erreurEnvoi'));
     }
 
     socket.on('connect', rejoindreChat);
@@ -72,12 +75,12 @@ export function useChat(socket, roomId) {
     const contenu = texte.trim();
 
     if (contenu.length === 0) {
-      setErreurChat('Le message ne peut pas être vide');
+      setErreurChat(t('chat.erreurVide'));
       return false;
     }
 
     if (contenu.length > LONGUEUR_MAX_MESSAGE) {
-      setErreurChat(`Le message ne doit pas dépasser ${LONGUEUR_MAX_MESSAGE} caractères`);
+      setErreurChat(t('chat.erreurLong', { max: LONGUEUR_MAX_MESSAGE }));
       return false;
     }
 
@@ -85,7 +88,7 @@ export function useChat(socket, roomId) {
     const tempsEcoule = maintenant - dernierEnvoiRef.current;
     if (tempsEcoule < DELAI_ANTISPAM_MS) {
       const secondesRestantes = Math.ceil((DELAI_ANTISPAM_MS - tempsEcoule) / 1000);
-      setErreurChat(`Anti-spam : veuillez patienter ${secondesRestantes} s`);
+      setErreurChat(t('chat.erreurAntispam', { secondes: secondesRestantes }));
       return false;
     }
 

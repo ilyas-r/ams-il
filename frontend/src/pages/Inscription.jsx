@@ -1,18 +1,20 @@
 import { Link } from 'react-router-dom';
 import { useNavigate } from 'react-router-dom';
+import { useLangue } from '../i18n/useLangue';
 
 
 export default function Inscription() {
       const navigate = useNavigate();
+      const { t } = useLangue();
   return (
     <div className="w3-container w3-padding-64">
       
       <div className="card-dark w3-padding-32 login-card">
         
         <div className="w3-container w3-center">
-            <h2>INSCRIPTION</h2>
-            <p className="login-subtitle">Entrez vos informations</p>
-            <Link to="/login" className="w3-button w3-hover-none nav-link">J'ai déjà un compte</Link>
+            <h2>{t('inscription.titre')}</h2>
+            <p className="login-subtitle">{t('inscription.sousTitre')}</p>
+            <Link to="/login" className="w3-button w3-hover-none nav-link">{t('inscription.dejaCompte')}</Link>
         </div>
         
         <div className="w3-container">
@@ -24,7 +26,7 @@ export default function Inscription() {
             const password = e.target.password.value;
             const confirmation = e.target.confirmation.value;
             if (password !== confirmation) {
-              alert("Les mots de passe ne correspondent pas.");
+              alert(t('inscription.mdpDifferent'));
             return; 
             }
 
@@ -44,23 +46,23 @@ export default function Inscription() {
                 navigate('/inscription-reussie');
             }
         }}>      
-                <label>Nom d’utilisateur (unique)</label>
-                <input className="w3-input w3-margin-bottom" type="text" id="username" name="username" placeholder="Nom d'utilisateur" required />
+                <label>{t('inscription.nomUtilisateur')}</label>
+                <input className="w3-input w3-margin-bottom" type="text" id="username" name="username" placeholder={t('inscription.nomUtilisateurPlaceholder')} required />
                 
-                <label>Pseudo</label>
-                <input className="w3-input w3-margin-bottom" type="text" id="pseudo" name="pseudo" placeholder="Pseudo" required />
+                <label>{t('inscription.pseudo')}</label>
+                <input className="w3-input w3-margin-bottom" type="text" id="pseudo" name="pseudo" placeholder={t('inscription.pseudo')} required />
                 
-                <label>Mot de passe</label>
+                <label>{t('inscription.motDePasse')}</label>
                 <input className="w3-input w3-margin-bottom" type="password" id="password" name="password" placeholder="••••••••" minLength={8} maxLength={32} required/>
                            
-                <label>Confirmation du mot de passe</label>
+                <label>{t('inscription.confirmation')}</label>
                 <input className="w3-input w3-margin-bottom" type="password" id="confirmation" name="confirmation" placeholder="••••••••" minLength={8} maxLength={32} required/>
 
                 <button
                   type="submit"
                   className="w3-button w3-block w3-round w3-margin-top btn-blaze"
                 >
-                S'inscrire
+                {t('inscription.sInscrire')}
                 </button>
             </form>
         </div>

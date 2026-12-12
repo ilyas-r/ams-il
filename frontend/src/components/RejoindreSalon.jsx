@@ -2,12 +2,14 @@ import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { rejoindreSalon } from '../services/salons';
 import { obtenirSessionId } from '../services/session';
+import { useLangue } from '../i18n/useLangue';
 
 // Formulaire de connexion à un salon.
 // - connecté : le pseudo du compte est utilisé ;
 // - invité : la personne choisit son pseudo.
 export default function RejoindreSalon({ codeInitial = '', afficherCode = true }) {
   const navigate = useNavigate();
+  const { t } = useLangue();
 
   const [connecte, setConnecte] = useState(!!localStorage.getItem('token'));
   const [code, setCode] = useState(codeInitial);
@@ -35,14 +37,14 @@ export default function RejoindreSalon({ codeInitial = '', afficherCode = true }
     const codePropre = (afficherCode ? code : codeInitial).trim().toUpperCase();
 
     if (codePropre === '') {
-      setErreur('Entre le code du salon.');
+      setErreur(t('rejoindre.erreurCode'));
       return;
     }
 
     const pseudoPropre = pseudo.trim();
 
     if (!connecte && pseudoPropre === '') {
-      setErreur('Entre un pseudo pour rejoindre le salon.');
+      setErreur(t('rejoindre.erreurPseudo'));
       return;
     }
 
@@ -70,12 +72,12 @@ export default function RejoindreSalon({ codeInitial = '', afficherCode = true }
     <form onSubmit={rejoindre} className="w3-margin-top">
       {afficherCode && (
         <div className="w3-margin-bottom">
-          <label htmlFor="code-salon">Code du salon</label>
+          <label htmlFor="code-salon">{t('rejoindre.codeLabel')}</label>
           <input
             id="code-salon"
             className="w3-input"
             type="text"
-            placeholder="Entrez le code ici..."
+            placeholder={t('rejoindre.codePlaceholder')}
             value={code}
             onChange={(e) => setCode(e.target.value)}
             maxLength={8}
@@ -86,12 +88,12 @@ export default function RejoindreSalon({ codeInitial = '', afficherCode = true }
 
       {!connecte && (
         <div className="w3-margin-bottom">
-          <label htmlFor="pseudo-invite">Entrez un pseudo</label>
+          <label htmlFor="pseudo-invite">{t('rejoindre.pseudoLabel')}</label>
           <input
             id="pseudo-invite"
             className="w3-input"
             type="text"
-            placeholder="Votre pseudo"
+            placeholder={t('rejoindre.pseudoPlaceholder')}
             value={pseudo}
             onChange={(e) => setPseudo(e.target.value)}
             maxLength={16}
@@ -101,7 +103,7 @@ export default function RejoindreSalon({ codeInitial = '', afficherCode = true }
 
       {connecte && (
         <p className="salon-info">
-          Tu rejoins le salon avec ton compte.
+          {t('rejoindre.compteInfo')}
         </p>
       )}
 
@@ -112,7 +114,7 @@ export default function RejoindreSalon({ codeInitial = '', afficherCode = true }
         className="w3-button w3-round w3-block btn-blaze w3-margin-bottom"
         disabled={chargement}
       >
-        {chargement ? 'Connexion…' : 'rejoindre'}
+        {chargement ? t('rejoindre.connexion') : t('rejoindre.rejoindre')}
       </button>
     </form>
   );

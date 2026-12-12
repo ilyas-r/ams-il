@@ -1,12 +1,16 @@
-
 import { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { useLangue } from '../i18n/useLangue';
 
 export default function Header() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [connecte, setConnecte] = useState(false);
 
   const navigate = useNavigate();
+  const { langue, basculerLangue, t } = useLangue();
+
+  const libelleLangue = langue == 'fr' ? 'EN' : 'FR';
+  const titreLangue = t(langue == 'fr' ? 'nav.langueVersAnglais' : 'nav.langueVersFrancais');
 
   useEffect(() => {
     function verifierConnexion() {
@@ -63,7 +67,41 @@ export default function Header() {
             </>
           )}
 
-          <Link to="/support" className="w3-button w3-hover-none nav-link">Support</Link>
+        {connecte ? (
+          <>
+            <span className="nav-link">
+              {utilisateur?.pseudo} {t('nav.connecte')}
+            </span>
+            <Link to="/modifier-profil" className="w3-button w3-hover-none nav-link">
+              {t('nav.profil')}
+            </Link>
+            <Link to="/mes-salons" className="w3-button w3-hover-none nav-link">
+              {t('nav.mesSalons')}
+            </Link>
+            <button onClick={deconnecter} className="w3-button w3-hover-none nav-link">
+              {t('nav.deconnexion')}
+            </button>
+          </>
+        ) : (
+          <>
+            <Link to="/login" className="w3-button w3-hover-none nav-link">{t('nav.identifier')}</Link>
+            <Link to="/inscription" className="w3-button w3-hover-none nav-link">{t('nav.inscrire')}</Link>
+          </>
+        )}
+
+        <Link to="/" className="w3-button w3-hover-none nav-link">{t('nav.accueil')}</Link>
+        <Link to="/video" className="w3-button w3-hover-none nav-link">{t('nav.video')}</Link>
+        <Link to="/support" className="w3-button w3-hover-none nav-link">{t('nav.support')}</Link>
+
+        <button
+          type="button"
+          onClick={basculerLangue}
+          className="w3-button w3-hover-none nav-link lang-btn"
+          title={titreLangue}
+          aria-label={titreLangue}
+        >
+          <span aria-hidden="true">🌐</span> {libelleLangue}
+        </button>
 
         </div>
 
@@ -80,29 +118,51 @@ export default function Header() {
           </Link>
           {connecte ? (
             <>
+              <div className="w3-bar-item nav-link">
+                {t('nav.bonjour', { pseudo: utilisateur?.pseudo })}
+              </div>
               <Link to="/modifier-profil" onClick={() => setIsMenuOpen(false)} className="w3-bar-item w3-button w3-padding-16 nav-link">
-                Mon profil
+                {t('nav.profil')}
               </Link>
               <Link to="/mes-salons" onClick={() => setIsMenuOpen(false)} className="w3-bar-item w3-button w3-padding-16 nav-link">
-                Mes salons
+                {t('nav.mesSalons')}
               </Link>
               <button onClick={deconnecter} className="w3-bar-item w3-button w3-padding-16 nav-link">
-                Déconnexion
+                {t('nav.deconnexion')}
               </button>
             </>
           ) : (
             <>
               <Link to="/login" onClick={() => setIsMenuOpen(false)} className="w3-bar-item w3-button w3-padding-16 nav-link">
-                S'identifier
+                {t('nav.identifier')}
               </Link>
               <Link to="/inscription" onClick={() => setIsMenuOpen(false)} className="w3-bar-item w3-button w3-padding-16 nav-link">
-                S'inscrire
+                {t('nav.inscrire')}
               </Link>
             </>
           )}
-          <Link to="/support" onClick={() => setIsMenuOpen(false)} className="w3-bar-item w3-button w3-padding-16 nav-link">
-            Support
+
+          <Link to="/" onClick={() => setIsMenuOpen(false)} className="w3-bar-item w3-button w3-padding-16 nav-link">
+            {t('nav.accueil')}
           </Link>
+          <Link to="/video" onClick={() => setIsMenuOpen(false)} className="w3-bar-item w3-button w3-padding-16 nav-link">
+            {t('nav.video')}
+          </Link>
+          <Link to="/support" onClick={() => setIsMenuOpen(false)} className="w3-bar-item w3-button w3-padding-16 nav-link">
+            {t('nav.support')}
+          </Link>
+
+          <button
+            type="button"
+            onClick={() => {
+              basculerLangue();
+              setIsMenuOpen(false);
+            }}
+            className="w3-bar-item w3-button w3-padding-16 nav-link"
+            title={titreLangue}
+          >
+            <span aria-hidden="true">🌐</span> {titreLangue}
+          </button>
         </div>
       )}
     </header>

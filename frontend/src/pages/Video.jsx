@@ -7,10 +7,12 @@ import YouTubePlayer from '../components/YouTubePlayer';
 import { useNotifications } from '../hooks/useNotifications';
 import { useVideoSync } from '../hooks/useVideoSync';
 import { getSalon } from '../services/salons';
+import { useLangue } from '../i18n/useLangue';
 
 export default function Video() {
   const [searchParams] = useSearchParams();
   const roomId = (searchParams.get('room') || 'salon-test').toUpperCase();
+  const { t } = useLangue();
 
   const [lienVideo, setLienVideo] = useState('');
   const [salon, setSalon] = useState(null);
@@ -47,18 +49,18 @@ export default function Video() {
         <div className="card-dark w3-padding-32 w3-round w3-center">
           <h2>
             {exclusion === 'banni'
-              ? 'TU AS ÉTÉ BANNI'
-              : 'TU AS ÉTÉ EXPULSÉ'}
+              ? t('video.banniTitre')
+              : t('video.expulseTitre')}
           </h2>
 
           <p className="salon-erreur">
             {exclusion === 'banni'
-              ? "Le créateur de ce salon t'a banni. Tu ne peux plus le rejoindre."
-              : "Le créateur de ce salon t'a expulsé. Tu peux le rejoindre à nouveau si l'accès est ouvert."}
+              ? t('video.banniTexte')
+              : t('video.expulseTexte')}
           </p>
 
           <Link to="/" className="w3-button w3-round btn-blaze">
-            Retour à l'accueil
+            {t('common.retourAccueil')}
           </Link>
         </div>
       </div>
@@ -82,10 +84,10 @@ export default function Video() {
         <div className="card-dark w3-padding home-card-inner">
           <div className="jw-video-header w3-padding-small">
             <h4 className="jw-video-title">
-              SALON : {salon ? salon.nom : roomId}
+              {t('video.salon', { nom: salon ? salon.nom : roomId })}
             </h4>
             <span className={`jw-status-badge ${estConnecte ? 'jw-status-online' : 'jw-status-offline'}`}>
-              {estConnecte ? 'Synchronisé' : 'Déconnecté'}
+              {estConnecte ? t('video.synchronise') : t('video.deconnecte')}
             </span>
           </div>
 
@@ -95,10 +97,10 @@ export default function Video() {
               type="text"
               value={lienVideo}
               onChange={(e) => setLienVideo(e.target.value)}
-              placeholder="Collez un lien YouTube (ex: https://www.youtube.com/watch?v=...)"
+              placeholder={t('video.lienPlaceholder')}
             />
             <button type="submit" className="w3-button w3-round btn-blaze" disabled={!estConnecte}>
-              Charger
+              {t('video.charger')}
             </button>
           </form>
 
