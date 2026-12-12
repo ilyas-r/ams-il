@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { useState, useEffect } from 'react';
 import { useLangue } from '../i18n/useLangue';
 import { traduire } from '../i18n/traductions';
+import { Eye, EyeOff } from 'lucide-react';
 
 export default function ModifierProfil() {
   const { t } = useLangue();
@@ -15,6 +16,9 @@ export default function ModifierProfil() {
   const [message, setMessage] = useState('');
   const [profilSupprime, setProfilSupprime] = useState(false);
   const [motDePasseSuppression, setMotDePasseSuppression] = useState('');
+  const [demanderMotDePasse, setDemanderMotDePasse] = useState(false);
+  const [voirMdp, setVoirMdp] = useState(false);
+  const [voirMdpSuppression, setVoirMdpSuppression] = useState(false);
   
   useEffect(() => {
   async function recupererProfil() {
@@ -116,12 +120,10 @@ export default function ModifierProfil() {
   }
 
 async function supprimerProfil() {
-  const confirmationSuppression = window.confirm(
-    t('profil.confirmSuppression')
-  );
-
-  if (!confirmationSuppression) return;
-
+  setErreur('');
+  setDemanderMotDePasse(true);
+}
+async function confirmerSuppression() {
   if (!motDePasseSuppression) {
     setErreur('Veuillez entrer votre mot de passe.');
     return;
@@ -150,9 +152,9 @@ async function supprimerProfil() {
 
     localStorage.removeItem('token');
     localStorage.removeItem('utilisateur');
-
     window.dispatchEvent(new Event('connexion'));
 
+    setDemanderMotDePasse(false);
     setProfilSupprime(true);
 
   } catch {
@@ -208,28 +210,48 @@ async function supprimerProfil() {
             />
 
             <label>{t('profil.nouveauMdp')}</label>
-            <input
-              className="w3-input w3-margin-bottom"
-              type="password"
-              minLength={8}
-              maxLength={32}
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder={t('profil.mdpPlaceholder')}
-            />
+            <div className="password-container">
+              <input
+                className="w3-input w3-margin-bottom"
+                type={voirMdp ? 'text' : 'password'}
+                minLength={8}
+                maxLength={32}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder={t('profil.mdpPlaceholder')}
+              />
+
+              <button
+                type="button"
+                onClick={() => setVoirMdp(!voirMdp)}
+                className="password-toggle"
+              >
+                {voirMdp ? <Eye size={20} /> : <EyeOff size={20} />}
+              </button>
+            </div>
 
             <label>Confirmer le nouveau mot de passe</label>
-            <input
-              className="w3-input w3-margin-bottom"
-              type="password"
-              id="confirmation"
-              name="confirmation"
-              minLength={8}
-              maxLength={32}
-              value={confirmation}
-              onChange={(e) => setConfirmation(e.target.value)}
-              placeholder="Confirmer le mot de passe"
-            />
+            <div className="password-container">
+              <input
+                className="w3-input w3-margin-bottom"
+                type={voirMdp ? 'text' : 'password'}
+                id="confirmation"
+                name="confirmation"
+                minLength={8}
+                maxLength={32}
+                value={confirmation}
+                onChange={(e) => setConfirmation(e.target.value)}
+                placeholder="Confirmer le mot de passe"
+              />
+
+              <button
+                type="button"
+                onClick={() => setVoirMdp(!voirMdp)}
+                className="password-toggle"
+              >
+                {voirMdp ? <Eye size={20} /> : <EyeOff size={20} />}
+              </button>
+            </div>
             {erreur && (
               <p className="w3-text-red">{erreur}</p>
             )}
@@ -250,15 +272,6 @@ async function supprimerProfil() {
             >
               {t('profil.demanderDonnees')}
             </a>
-
-            <label>Mot de passe pour confirmer la suppression</label>
-            <input
-              className="w3-input w3-margin-bottom"
-              type="password"
-              value={motDePasseSuppression}
-              onChange={(e) => setMotDePasseSuppression(e.target.value)}
-              placeholder="Entrez votre mot de passe"
-            />
             <button
               type="button"
               onClick={supprimerProfil}
@@ -266,7 +279,60 @@ async function supprimerProfil() {
             >
               {t('profil.supprimer')}
             </button>
+            {demanderMotDePasse && (
+            <div className="w3-container w3-padding-16">
+              <div className="card-dark w3-padding-16">
+                <h3>Confirmer la suppression</h3>
 
+                <p>
+                  Pour supprimer définitivement votre compte,
+                  veuillez saisir votre mot de passe.
+                </p>
+
+                <div className="password-container">
+                  <input
+                    className="w3-input w3-margin-bottom"
+                    type={voirMdpSuppression ? 'text' : 'password'}
+                    value={motDePasseSuppression}
+                    onChange={(e) => setMotDePasseSuppression(e.target.value)}
+                    placeholder="Votre mot de passe"
+                  />
+
+                  <button
+                    type="button"
+                    onClick={() => setVoirMdpSuppression(!voirMdpSuppression)}
+                    className="password-toggle"
+                  >
+                    {voirMdpSuppression ? <Eye size={20} /> : <EyeOff size={20} />}
+                  </button>
+                </div>
+
+                {erreur && (
+                  <p className="w3-text-red">{erreur}</p>
+                )}
+
+                <button
+                  type="button"
+                  onClick={confirmerSuppression}
+                  className="w3-button w3-block w3-round w3-red"
+                >
+                  Confirmer la suppression
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    setDemanderMotDePasse(false);
+                    setMotDePasseSuppression('');
+                    setErreur('');
+                  }}
+                  className="w3-button w3-block w3-round w3-margin-top"
+                >
+                  Annuler
+                </button>
+              </div>
+            </div>
+          )}
             </form>
           </div>
         </div>

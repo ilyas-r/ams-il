@@ -854,8 +854,6 @@ app.get('/api/sante', async (req, res) => {
 });
 
 // création d'un nouvel utilisateur
-
- // création d'un nouvel utilisateur
 app.post('/api/inscription', async (req, res) => {
   try {
     const { username, pseudo, password } = req.body;
