@@ -714,42 +714,8 @@ app.post('/api/salons/:code/membres/:idMembre/bannir', verifierToken, async (req
   }
 });
 
-// Lever un bannissement.
-app.delete('/api/salons/:code/bannis/:idBannissement', verifierToken, async (req, res) => {
-  try {
-    const salon = await chargerSalonCreateur(req, res);
-    if (!salon) return;
-
-    const idBannissement = Number(req.params.idBannissement);
-
-    if (!Number.isInteger(idBannissement) || idBannissement <= 0) {
-      return res.status(400).json({ erreur: 'Bannissement invalide.' });
-    }
-
-    const bannissement = await prisma.bannissement.findFirst({
-      where: { idBannissement, idSalon: salon.idSalon },
-    });
-
-    if (!bannissement) {
-      return res.status(404).json({ erreur: 'Bannissement introuvable.' });
-    }
-
-    await prisma.bannissement.delete({
-      where: { idBannissement: bannissement.idBannissement },
-    });
-
-    return res.json({
-      message: `${bannissement.pseudo} peut de nouveau rejoindre le salon.`,
-    });
-
-  } catch (err) {
-    console.error('[levée bannissement]', err.message);
-
-    return res.status(500).json({
-      erreur: 'Impossible de lever ce bannissement.'
-    });
-  }
-});
+// Un bannissement est définitif : aucune route ne permet de le lever.
+// (La route DELETE /bannis/:idBannissement a été volontairement supprimée.)
 
 // Ouvrir ou fermer un salon (créateur uniquement).
 // 1 = ouvert (on peut rejoindre), 0 = fermé (plus de nouveaux membres).

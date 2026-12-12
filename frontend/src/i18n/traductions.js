@@ -140,21 +140,20 @@ export const traductions = {
 
     // Membres / modération
     'membres.titre': 'Membres',
-    'membres.aide': 'Tu es le créateur : tu peux expulser ou bannir un membre.',
+    'membres.aide': 'Tu es le créateur : tu peux expulser un membre ou le bannir définitivement.',
     'membres.vide': "Personne n'est connecté à ce salon pour le moment.",
     'membres.enLigne': 'En ligne',
     'membres.horsLigne': 'Hors ligne',
     'membres.createur': 'créateur',
     'membres.invite': 'invité',
     'membres.expulserTitle': 'Expulser (kick) : peut revenir',
-    'membres.bannirTitle': 'Bannir : ne peut plus revenir',
+    'membres.bannirTitle': 'Bannir définitivement : ne peut plus revenir',
     'membres.kick': 'Kick',
     'membres.ban': 'Ban',
     'membres.bannis': 'Bannis',
-    'membres.debannir': 'Débannir',
+    'membres.definitif': 'définitif',
     'membres.confirmExpulser': 'Expulser {pseudo} du salon ?',
-    'membres.confirmBannir': 'Bannir {pseudo} du salon ?',
-    'membres.confirmDebannir': 'Autoriser {pseudo} à revenir ?',
+    'membres.confirmBannir': 'Bannir définitivement {pseudo} du salon ? Cette action est irréversible.',
     'membres.chargement': 'Chargement des membres…',
 
     // Mes salons
@@ -347,21 +346,20 @@ export const traductions = {
 
     // Members / moderation
     'membres.titre': 'Members',
-    'membres.aide': 'You are the owner: you can kick or ban a member.',
+    'membres.aide': 'You are the owner: you can kick a member or ban them permanently.',
     'membres.vide': 'No one is currently connected to this room.',
     'membres.enLigne': 'Online',
     'membres.horsLigne': 'Offline',
     'membres.createur': 'owner',
     'membres.invite': 'guest',
     'membres.expulserTitle': 'Kick: can come back',
-    'membres.bannirTitle': 'Ban: can no longer return',
+    'membres.bannirTitle': 'Ban permanently: can never return',
     'membres.kick': 'Kick',
     'membres.ban': 'Ban',
     'membres.bannis': 'Banned',
-    'membres.debannir': 'Unban',
+    'membres.definitif': 'permanent',
     'membres.confirmExpulser': 'Kick {pseudo} from the room?',
-    'membres.confirmBannir': 'Ban {pseudo} from the room?',
-    'membres.confirmDebannir': 'Allow {pseudo} to return?',
+    'membres.confirmBannir': 'Permanently ban {pseudo} from the room? This action cannot be undone.',
     'membres.chargement': 'Loading members…',
 
     // My rooms
