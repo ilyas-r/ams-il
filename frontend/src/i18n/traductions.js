@@ -49,13 +49,11 @@ export const traductions = {
     // Rejoindre un salon
     'rejoindre.codeLabel': 'Code du salon',
     'rejoindre.codePlaceholder': 'Entrez le code ici...',
-    'rejoindre.pseudoLabel': 'Entrez un pseudo',
-    'rejoindre.pseudoPlaceholder': 'Votre pseudo',
+    'rejoindre.pseudoGenere': 'Votre pseudo invité :',
     'rejoindre.compteInfo': 'Tu rejoins le salon avec ton compte.',
     'rejoindre.connexion': 'Connexion…',
     'rejoindre.rejoindre': 'rejoindre',
     'rejoindre.erreurCode': 'Entre le code du salon.',
-    'rejoindre.erreurPseudo': 'Entre un pseudo pour rejoindre le salon.',
 
     // Connexion
     'login.titre': 'CONNEXION',
@@ -257,13 +255,11 @@ export const traductions = {
     // Join a room
     'rejoindre.codeLabel': 'Room code',
     'rejoindre.codePlaceholder': 'Enter the code here...',
-    'rejoindre.pseudoLabel': 'Enter a nickname',
-    'rejoindre.pseudoPlaceholder': 'Your nickname',
+    'rejoindre.pseudoGenere': 'Your guest nickname:',
     'rejoindre.compteInfo': 'You are joining the room with your account.',
     'rejoindre.connexion': 'Joining…',
     'rejoindre.rejoindre': 'join',
     'rejoindre.erreurCode': 'Enter the room code.',
-    'rejoindre.erreurPseudo': 'Enter a nickname to join the room.',
 
     // Login
     'login.titre': 'LOG IN',
