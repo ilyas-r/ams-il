@@ -97,6 +97,11 @@ function playlistPublique(salon) {
   }));
 }
 
+// Supprime l'état en mémoire d'un salon (liste de lecture, position de la vidéo).
+export function oublierSalonEnMemoire(roomId) {
+  delete salons[roomId];
+}
+
 // Supprime le salon de la mémoire s'il n'y a plus personne dedans.
 function nettoyerSalonSiVide(io, roomId) {
   const membres = io.sockets.adapter.rooms.get(roomId);

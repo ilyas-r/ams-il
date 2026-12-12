@@ -824,6 +824,16 @@ label {
   margin: 6px 0 0;
 }
 
+.salon-suppression-zone {
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+}
+
+.salon-suppression-zone .salon-statut-aide {
+  margin: 0 0 10px;
+}
+
 .salon-rejoindre {
   margin-top: 24px;
   padding-top: 20px;

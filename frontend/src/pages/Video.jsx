@@ -55,20 +55,29 @@ export default function Video() {
   }
 
   if (exclusion) {
+    const messages = {
+      banni: {
+        titre: t('video.banniTitre'),
+        texte: t('video.banniTexte'),
+      },
+      supprime: {
+        titre: t('video.supprimeTitre'),
+        texte: t('video.supprimeTexte'),
+      },
+      expulse: {
+        titre: t('video.expulseTitre'),
+        texte: t('video.expulseTexte'),
+      },
+    };
+
+    const message = messages[exclusion] || messages.expulse;
+
     return (
       <div className="w3-container w3-padding-64 salon-page">
         <div className="card-dark w3-padding-32 w3-round w3-center">
-          <h2>
-            {exclusion === 'banni'
-              ? t('video.banniTitre')
-              : t('video.expulseTitre')}
-          </h2>
+          <h2>{message.titre}</h2>
 
-          <p className="salon-erreur">
-            {exclusion === 'banni'
-              ? t('video.banniTexte')
-              : t('video.expulseTexte')}
-          </p>
+          <p className="salon-erreur">{message.texte}</p>
 
           <Link to="/" className="w3-button w3-round btn-blaze">
             {t('common.retourAccueil')}

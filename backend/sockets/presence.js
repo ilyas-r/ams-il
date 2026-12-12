@@ -5,6 +5,43 @@ import { estSessionValide, validerPseudoMembre } from '../utils/salon.js';
 // Présence en mémoire : { [codeSalon]: Map<sessionId, Set<socketId>> }
 const enLigneParSalon = new Map();
 
+// Suppressions différées des salons vides : { [codeSalon]: timeout }
+const timersSuppressionSalon = new Map();
+
+// Cas F5 : évite de supprimer le salon parce que le seul utilisateur recharge la page.
+const DELAI_SUPP_SALON_VIDE = 10_000;
+
+// Annule la suppression différée si quelqu'un rejoint le salon ou si le créateur le supprime.
+function annulerSuppressionDifferee(code) {
+  const timer = timersSuppressionSalon.get(code);
+  if (timer) {
+    clearTimeout(timer);
+    timersSuppressionSalon.delete(code);
+  }
+}
+
+// Lance un délai quand il ne reste plus personne dans le salon, afin de le supprimer.
+function planifierSuppressionSiVide(code) {
+  annulerSuppressionDifferee(code);
+
+  const timer = setTimeout(async () => {
+    timersSuppressionSalon.delete(code);
+
+    // Dernière vérification : quelqu'un a pu revenir entre-temps.
+    if (listerSessionsEnLigne(code).length > 0) return;
+
+    try {
+      // La suppression du salon supprime aussi ses membres, messages, vidéos
+      // et bannissements (ON DELETE CASCADE).
+      await prisma.salon.deleteMany({ where: { code } });
+    } catch (err) {
+      console.error('[presence] suppression auto (salon vide) :', err.message);
+    }
+  }, DELAI_SUPP_SALON_VIDE);
+
+  timersSuppressionSalon.set(code, timer);
+}
+
 function registreSalon(code) {
   if (!enLigneParSalon.has(code)) {
     enLigneParSalon.set(code, new Map());
@@ -47,7 +84,10 @@ function retirerEnLigne(code, sessionId, socketId) {
  * @returns {string[]}
  */
 export function listerSessionsEnLigne(code) {
-  return [...registreSalon(code).keys()];
+  const registre = enLigneParSalon.get(code);
+
+  // Ne pas recréer une entrée vide : le salon n'a simplement personne en ligne.
+  return registre ? [...registre.keys()] : [];
 }
 
 function diffuserPresence(io, code) {
@@ -234,6 +274,8 @@ export async function rejoindreSalon(io, socket, data) {
   };
 
   const etaitDejaEnLigne = registreSalon(code).has(sessionId);
+  // quand on rejoint on annuler le cooldown
+  annulerSuppressionDifferee(code);
 
   ajouterEnLigne(code, sessionId, socket.id);
 
@@ -298,8 +340,22 @@ export async function deconnecterMembre(io, code, sessionId, evenement) {
       distant.disconnect(true);
     }
   }
-
   diffuserPresence(io, code);
+}
+
+// Si le créateur supprime le salon, les membres sont déconnectés et prévenus.
+export async function fermerSalonEnLigne(io, code) {
+  annulerSuppressionDifferee(code);
+
+  const sockets = await io.in(code).fetchSockets();
+
+  for (const distant of sockets) {
+    distant.emit('salon:supprime', { roomId: code });
+    distant.leave(code);
+    distant.disconnect(true);
+  }
+
+  enLigneParSalon.delete(code);
 }
 
 export function initPresence(io) {
@@ -372,6 +428,11 @@ export function initPresence(io) {
       // Diffusé après la suppression : les autres clients rechargent ainsi
       // une liste déjà à jour.
       diffuserPresence(io, salon.code);
+
+      // Si personne dans le salon, on programme sa suppression.
+      if (listerSessionsEnLigne(salon.code).length === 0) {
+        planifierSuppressionSiVide(salon.code);
+      }
 
       if (!encoreEnLigne) {
         const texteDepart = `${salon.pseudo} a quitté le salon.`;

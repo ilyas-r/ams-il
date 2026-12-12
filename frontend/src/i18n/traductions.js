@@ -92,7 +92,7 @@ export const traductions = {
     'support.q6': 'Comment fonctionne le chat du salon ?',
     'support.a6': "Tous les membres du salon peuvent discuter en temps réel avec des messages de 500 caractères maximum. Un délai anti-spam de 3 secondes est appliqué entre deux envois. Les messages ne sont ni modifiables ni supprimables et l'historique du chat est vidé lorsque le salon n'a plus de participants.",
     'support.q7': 'Quels sont les outils de modération du créateur ?',
-    'support.a7': "Le créateur du salon peut fermer ou rouvrir l'accès au salon à de nouveaux membres, ainsi qu'expulser ou bannir un participant directement depuis la liste des membres.",
+    'support.a7': "Le créateur du salon peut fermer ou rouvrir l'accès au salon à de nouveaux membres, expulser ou bannir un participant directement depuis la liste des membres, ou supprimer définitivement le salon.",
     'support.q8': 'Comment sont protégées mes données personnelles ?',
     'support.a8': "JustWatch ne demande aucune adresse e-mail, aucun nom et aucun numéro de téléphone : seul votre pseudo est visible dans les salons. En contrepartie, un mot de passe oublié ne peut pas être récupéré par e-mail. Vous pouvez modifier ou supprimer définitivement votre compte depuis « Mon profil ». Les sessions expirent au bout de 12 heures et les comptes inactifs sont supprimés après 3 ans.",
     'support.q9': 'La vidéo ne se lance pas automatiquement, que faire ?',
@@ -104,8 +104,10 @@ export const traductions = {
     // Page vidéo / salon en direct
     'video.banniTitre': 'TU AS ÉTÉ BANNI',
     'video.expulseTitre': 'TU AS ÉTÉ EXPULSÉ',
+    'video.supprimeTitre': 'SALON SUPPRIMÉ',
     'video.banniTexte': "Le créateur de ce salon t'a banni. Tu ne peux plus le rejoindre.",
     'video.expulseTexte': "Le créateur de ce salon t'a expulsé. Tu peux le rejoindre à nouveau si l'accès est ouvert.",
+    'video.supprimeTexte': "Le créateur a supprimé ce salon. Il n'existe plus.",
     'video.salon': 'SALON : {nom}',
     'video.synchronise': 'Synchronisé',
     'video.deconnecte': 'Déconnecté',
@@ -169,6 +171,9 @@ export const traductions = {
     'mesSalons.voir': 'Voir le salon',
     'mesSalons.fermer': 'Suspendre le salon',
     'mesSalons.rouvrir': 'Rouvrir le salon',
+    'mesSalons.supprimer': 'Supprimer le salon',
+    'mesSalons.suppression': 'Suppression…',
+    'mesSalons.confirmSupprimer': "Supprimer définitivement le salon « {nom} » ? Les membres seront déconnectés et tout son contenu sera perdu.",
     'mesSalons.erreurConnexion': 'Connecte-toi pour voir tes salons.',
 
     // Détail d'un salon
@@ -181,6 +186,10 @@ export const traductions = {
     'salon.copierLien': 'Copier le lien',
     'salon.rejoindreTitre': 'Rejoindre ce salon',
     'salon.fermeTexte': "Ce salon est suspendu et n'accepte plus de membres.",
+    'salon.supprimer': 'Supprimer le salon',
+    'salon.suppression': 'Suppression…',
+    'salon.confirmSupprimer': "Supprimer définitivement le salon « {nom} » ? Les membres seront déconnectés et tout son contenu sera perdu.",
+    'salon.supprimerAide': "Supprime définitivement le salon, même s'il reste des membres connectés.",
     'salon.mesSalons': 'Mes salons',
 
     // Profil
@@ -298,7 +307,7 @@ export const traductions = {
     'support.q6': 'How does the room chat work?',
     'support.a6': 'All room members can chat in real time with messages of up to 500 characters. A 3-second anti-spam delay applies between two messages. Messages cannot be edited or deleted, and chat history is cleared when the room has no participants left.',
     'support.q7': 'What moderation tools does the creator have?',
-    'support.a7': 'The room creator can close or reopen access to new members, and kick or ban a participant directly from the member list.',
+    'support.a7': 'The room creator can close or reopen access to new members, kick or ban a participant directly from the member list, or permanently delete the room.',
     'support.q8': 'How is my personal data protected?',
     'support.a8': 'JustWatch does not ask for any email address, name or phone number: only your nickname is visible in rooms. As a result, a forgotten password cannot be recovered by email. You can edit or permanently delete your account from "My profile". Sessions expire after 12 hours and inactive accounts are deleted after 3 years.',
     'support.q9': 'The video does not start automatically, what should I do?',
@@ -310,8 +319,10 @@ export const traductions = {
     // Video / live room page
     'video.banniTitre': 'YOU HAVE BEEN BANNED',
     'video.expulseTitre': 'YOU HAVE BEEN KICKED',
+    'video.supprimeTitre': 'ROOM DELETED',
     'video.banniTexte': 'The owner of this room has banned you. You can no longer join it.',
     'video.expulseTexte': 'The owner of this room kicked you. You can join again if access is open.',
+    'video.supprimeTexte': 'The room owner deleted this room. It no longer exists.',
     'video.salon': 'ROOM: {nom}',
     'video.synchronise': 'Synced',
     'video.deconnecte': 'Disconnected',
@@ -375,6 +386,9 @@ export const traductions = {
     'mesSalons.voir': 'View room',
     'mesSalons.fermer': 'Suspend room',
     'mesSalons.rouvrir': 'Reopen room',
+    'mesSalons.supprimer': 'Delete room',
+    'mesSalons.suppression': 'Deleting…',
+    'mesSalons.confirmSupprimer': 'Permanently delete the room "{nom}"? Members will be disconnected and all its content will be lost.',
     'mesSalons.erreurConnexion': 'Log in to see your rooms.',
 
     // Room details
@@ -387,6 +401,10 @@ export const traductions = {
     'salon.copierLien': 'Copy link',
     'salon.rejoindreTitre': 'Join this room',
     'salon.fermeTexte': 'This room is suspended and no longer accepts members.',
+    'salon.supprimer': 'Delete room',
+    'salon.suppression': 'Deleting…',
+    'salon.confirmSupprimer': 'Permanently delete the room "{nom}"? Members will be disconnected and all its content will be lost.',
+    'salon.supprimerAide': 'Permanently deletes the room, even if members are still connected.',
     'salon.mesSalons': 'My rooms',
 
     // Profile
