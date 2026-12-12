@@ -123,7 +123,8 @@ app.get('/api/profil', verifierToken, async (req, res) => {
 });
 
 
- // Modification du profil de l'utilisateur connecté
+
+// Modification du profil de l'utilisateur connecté
 app.put('/api/profil', verifierToken, async (req, res) => {
   try {
     const { username, pseudo, password } = req.body;
@@ -134,17 +135,40 @@ app.put('/api/profil', verifierToken, async (req, res) => {
       });
     }
 
-    if (username.length > 16 || pseudo.length > 16) {
+    const compteActuel = await prisma.compte.findUnique({
+      where: { idCompte: req.id_compte },
+      select: { username: true, pseudo: true }
+    });
+
+    if (!compteActuel) {
+      return res.status(404).json({
+        erreur: 'Utilisateur introuvable.'
+      });
+    }
+    // Vérif nom user
+    const regexUsername = /^(?=.{3,16}$)[A-Za-z][A-Za-z0-9.]*[A-Za-z0-9]$/;
+    if (username !== compteActuel.username && !regexUsername.test(username)) {
       return res.status(400).json({
-        erreur: 'Le username et le pseudo doivent faire 16 caractères maximum.'
+        erreur: "Nom d'utilisateur invalide."
       });
     }
 
-    if (password && (password.length < 8 || password.length > 32)) {
+    // Vérif pseudo
+    const regexPseudo = /^[^\s]{3,16}$/;
+    if (pseudo !== compteActuel.pseudo && !regexPseudo.test(pseudo)) {
       return res.status(400).json({
-        erreur: 'Le mot de passe doit faire entre 8 et 32 caractères.'
+        erreur: "Nom d'affichage invalide."
       });
     }
+    // Vérif nv mdp (si renseigné)
+    const regexPassword = /^(?=.*[A-Z])(?=.*[a-z])(?=.*[0-9])(?=.*[&*<>%_.-])[A-Za-z0-9&*<>%_.-]{8,32}$/;
+    if (password && !regexPassword.test(password)) {
+      return res.status(400).json({
+        erreur: 'Format du mot de passe invalide.'
+      });
+    }
+
+    // Hachage nv mdp
     let passwordHash = null;
 
     if (password) {
@@ -157,6 +181,7 @@ app.put('/api/profil', verifierToken, async (req, res) => {
       donnees.passwordHash = passwordHash;
     }
 
+    // Modification dans la base de données
     const utilisateur = await prisma.compte.update({
       where: { idCompte: req.id_compte },
       data: donnees,
@@ -179,6 +204,7 @@ app.put('/api/profil', verifierToken, async (req, res) => {
     });
 
   } catch (err) {
+    // Nom d'utilisateur déjà pris
     if (err.code === 'P2002') {
       return res.status(409).json({
         erreur: "Ce nom d'utilisateur est déjà utilisé."
@@ -780,25 +806,51 @@ app.get('/api/sante', async (req, res) => {
   }
 });
 
-// Inscription d'un nouvel utilisateur
+// création d'un nouvel utilisateur
+
+ // création d'un nouvel utilisateur
 app.post('/api/inscription', async (req, res) => {
   try {
     const { username, pseudo, password } = req.body;
 
+    // Vérifier que tous les champs sont remplis
     if (!username || !pseudo || !password) {
       return res.status(400).json({
         erreur: 'Tous les champs sont obligatoires.'
       });
     }
 
-    if (username.length > 16 || pseudo.length > 16) {
+    // Vérification du nom d'utilisateur
+    const regexUsername = /^(?=.{3,16}$)[A-Za-z][A-Za-z0-9.]*[A-Za-z0-9]$/;
+
+    if (!regexUsername.test(username)) {
       return res.status(400).json({
-        erreur: 'Le username et le pseudo doivent faire 16 caractères maximum.'
+        erreur: "Nom d'utilisateur invalide."
       });
     }
 
+    // Vérification du nom d'affichage
+    const regexPseudo = /^[^\s]{3,16}$/;
+
+    if (!regexPseudo.test(pseudo)) {
+      return res.status(400).json({
+        erreur: "Nom d'affichage invalide."
+      });
+    }
+
+    // Vérification du mot de passe
+    const regexPassword = /^(?=.*[A-Z])(?=.*[a-z])(?=.*[0-9])(?=.*[&*<>%_.-])[A-Za-z0-9&*<>%_.-]{8,32}$/;
+
+    if (!regexPassword.test(password)) {
+      return res.status(400).json({
+        erreur: "Mot de passe invalide."
+      });
+    }
+
+    // Hachage du mot de passe
     const passwordHash = await bcrypt.hash(password, 10);
 
+    // Création du compte dans la base de données
     const utilisateur = await prisma.compte.create({
       data: {
         username,
@@ -813,8 +865,16 @@ app.post('/api/inscription', async (req, res) => {
       },
     });
 
+    // Création du token pour connecter automatiquement l'utilisateur
+    const token = jwt.sign(
+      { id_compte: utilisateur.idCompte },
+      process.env.JWT_SECRET,
+      { expiresIn: '7d' }
+    );
+
     return res.status(201).json({
       message: 'Compte créé avec succès.',
+      token,
       utilisateur: {
         id_compte: utilisateur.idCompte,
         username: utilisateur.username,
