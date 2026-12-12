@@ -204,10 +204,12 @@ label {
 .support-card {
   max-width: 900px;
   margin: auto;
+  padding-left: 16px;
+  padding-right: 16px;
 }
 
 .support-item {
-  padding: 16px 0;
+  padding: 18px 0;
   border-bottom: 1px solid var(--border);
 }
 
@@ -216,16 +218,32 @@ label {
 }
 
 .support-question {
-  margin-bottom: 4px;
+  margin: 0 0 6px;
 }
 
 .support-answer {
   color: var(--text-muted);
   margin: 0;
+  line-height: 1.6;
 }
 
 .support-contact p {
-  margin: 4px 0;
+  margin: 6px 0;
+}
+
+.support-email a {
+  color: var(--blaze-yellow);
+  text-decoration: none;
+}
+
+.support-email a:hover {
+  text-decoration: underline;
+}
+
+.support-meta {
+  color: var(--text-muted);
+  font-size: 13px;
+  margin-top: 12px !important;
 }
 
 /* CHATBOX */
