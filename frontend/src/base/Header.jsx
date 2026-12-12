@@ -9,19 +9,19 @@ export default function Header() {
   const navigate = useNavigate();
 
   useEffect(() => {
-  function verifierConnexion() {
-    const token = localStorage.getItem('token');
-    setConnecte(!!token);
-  }
+    function verifierConnexion() {
+      const token = localStorage.getItem('token');
+      setConnecte(!!token);
+    }
 
-  verifierConnexion();
+    verifierConnexion();
 
-  window.addEventListener('connexion', verifierConnexion);
+    window.addEventListener('connexion', verifierConnexion);
 
-  return () => {
-    window.removeEventListener('connexion', verifierConnexion);
-  };
-}, []);
+    return () => {
+      window.removeEventListener('connexion', verifierConnexion);
+    };
+  }, []);
 
   function deconnecter() {
     localStorage.removeItem('token');
@@ -42,30 +42,30 @@ export default function Header() {
         </Link>
 
         <div className="w3-hide-small header-nav-desktop">
+          <Link to="/" className="w3-button w3-hover-none nav-link">Accueil</Link>
 
-        {connecte ? (
-          <>
-            <Link to="/modifier-profil" className="w3-button w3-hover-none nav-link">
-              Mon profil
-            </Link>
-            <Link to="/mes-salons" className="w3-button w3-hover-none nav-link">
-              Mes salons
-            </Link>
-            <button onClick={deconnecter} className="w3-button w3-hover-none nav-link">
-              Déconnexion
-            </button>
-          </>
-        ) : (
-          <>
-            <Link to="/login" className="w3-button w3-hover-none nav-link">S'identifier</Link>
-            <Link to="/inscription" className="w3-button w3-hover-none nav-link">S'inscrire</Link>
-          </>
-        )}
+          {connecte ? (
+            <>
+              <Link to="/modifier-profil" className="w3-button w3-hover-none nav-link">
+                Mon profil
+              </Link>
+              <Link to="/mes-salons" className="w3-button w3-hover-none nav-link">
+                Mes salons
+              </Link>
+              <button onClick={deconnecter} className="w3-button w3-hover-none nav-link">
+                Déconnexion
+              </button>
+            </>
+          ) : (
+            <>
+              <Link to="/login" className="w3-button w3-hover-none nav-link">S'identifier</Link>
+              <Link to="/inscription" className="w3-button w3-hover-none nav-link">S'inscrire</Link>
+            </>
+          )}
 
-        <Link to="/" className="w3-button w3-hover-none nav-link">Accueil</Link>
-        <Link to="/support" className="w3-button w3-hover-none nav-link">Support</Link>
+          <Link to="/support" className="w3-button w3-hover-none nav-link">Support</Link>
 
-      </div>
+        </div>
 
         <button
           className="w3-button w3-hide-large w3-hide-medium w3-xlarge w3-hover-none nav-link header-burger-btn"
@@ -75,6 +75,9 @@ export default function Header() {
 
       {isMenuOpen && (
         <div className="w3-bar-block w3-hide-large w3-hide-medium header-mobile-menu">
+          <Link to="/" onClick={() => setIsMenuOpen(false)} className="w3-bar-item w3-button w3-padding-16 nav-link">
+            Accueil
+          </Link>
           {connecte ? (
             <>
               <Link to="/modifier-profil" onClick={() => setIsMenuOpen(false)} className="w3-bar-item w3-button w3-padding-16 nav-link">
@@ -97,10 +100,6 @@ export default function Header() {
               </Link>
             </>
           )}
-
-          <Link to="/" onClick={() => setIsMenuOpen(false)} className="w3-bar-item w3-button w3-padding-16 nav-link">
-            Accueil
-          </Link>
           <Link to="/support" onClick={() => setIsMenuOpen(false)} className="w3-bar-item w3-button w3-padding-16 nav-link">
             Support
           </Link>
