@@ -16,3 +16,20 @@ export function obtenirSessionId() {
 
   return sessionId;
 }
+
+// Pseudo local : celui du compte connecté, sinon celui attribué à l'invité
+// lors de la dernière entrée dans un salon.
+export function obtenirPseudoLocal() {
+  try {
+    const brut = localStorage.getItem('utilisateur');
+
+    if (brut) {
+      const utilisateur = JSON.parse(brut);
+      if (utilisateur && utilisateur.pseudo) return utilisateur.pseudo;
+    }
+  } catch {
+    // Le serveur enverra le pseudo via chat:pseudo.
+  }
+
+  return localStorage.getItem('pseudoInvite') || '';
+}

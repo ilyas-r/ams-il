@@ -602,16 +602,24 @@ app.get('/api/salons/:code/membres', async (req, res) => {
 
     const enLigne = new Set(listerSessionsEnLigne(salon.code));
 
+    // La table membre_salon conserve l'inscription tant que la personne est
+    // dans le salon : elle est supprimée au départ (comme dans l'ancien
+    // sockets/membres.js). On filtre quand même par présence pour ne jamais
+    // afficher une ligne obsolète (reconnexion en cours, salon fermé, etc.).
+    const membresConnectes = membres.filter((membre) =>
+      enLigne.has(membre.sessionId)
+    );
+
     return res.json({
       peut_moderer: peutModerer,
-      membres: membres.map((membre) => ({
+      membres: membresConnectes.map((membre) => ({
         id_membre: membre.idMembre,
         pseudo: membre.pseudo,
         id_compte: membre.idCompte,
         session_id: membre.sessionId,
         est_createur:
           membre.idCompte !== null && membre.idCompte === salon.idCompte,
-        en_ligne: enLigne.has(membre.sessionId),
+        en_ligne: true,
         created_at: membre.createdAt,
       })),
       bannis: bannissements.map((bannissement) => ({

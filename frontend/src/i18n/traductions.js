@@ -141,7 +141,7 @@ export const traductions = {
     // Membres / modération
     'membres.titre': 'Membres',
     'membres.aide': 'Tu es le créateur : tu peux expulser ou bannir un membre.',
-    'membres.vide': "Personne n'a encore rejoint ce salon.",
+    'membres.vide': "Personne n'est connecté à ce salon pour le moment.",
     'membres.enLigne': 'En ligne',
     'membres.horsLigne': 'Hors ligne',
     'membres.createur': 'créateur',
@@ -347,7 +347,7 @@ export const traductions = {
     // Members / moderation
     'membres.titre': 'Members',
     'membres.aide': 'You are the owner: you can kick or ban a member.',
-    'membres.vide': 'No one has joined this room yet.',
+    'membres.vide': 'No one is currently connected to this room.',
     'membres.enLigne': 'Online',
     'membres.horsLigne': 'Offline',
     'membres.createur': 'owner',

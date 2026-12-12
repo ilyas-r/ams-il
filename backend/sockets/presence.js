@@ -1,5 +1,6 @@
+import jwt from 'jsonwebtoken';
 import { prisma } from '../prisma.js';
-import { estSessionValide } from '../utils/salon.js';
+import { estSessionValide, validerPseudoMembre } from '../utils/salon.js';
 
 // Présence en mémoire : { [codeSalon]: Map<sessionId, Set<socketId>> }
 const enLigneParSalon = new Map();
@@ -56,16 +57,38 @@ function diffuserPresence(io, code) {
   });
 }
 
+// Un pseudo est obligatoire pour (re)créer une inscription depuis un socket.
+function genererPseudoInvite() {
+  return `Invité-${Math.floor(100 + Math.random() * 900)}`;
+}
+
+function resoudrePseudo(pseudoRecu) {
+  const resultat = validerPseudoMembre(pseudoRecu);
+  return resultat.valide ? resultat.pseudo : genererPseudoInvite();
+}
+
+// Retrouve le compte associé au jeton envoyé par le client, s'il y en a un.
+function extraireIdCompte(token) {
+  if (!token || !process.env.JWT_SECRET) return null;
+
+  try {
+    const decoded = jwt.verify(token, process.env.JWT_SECRET);
+    return Number.isInteger(decoded.id_compte) ? decoded.id_compte : null;
+  } catch {
+    return null;
+  }
+}
+
 /**
  * Valide l'accès d'un socket à un salon, puis le fait rejoindre.
  * Idempotent : un socket déjà membre du salon n'est pas revérifié.
  *
  * @param {import('socket.io').Server} io
  * @param {import('socket.io').Socket} socket
- * @param {{ roomId?: unknown, sessionId?: unknown }} data
+ * @param {{ roomId?: unknown, sessionId?: unknown, pseudo?: unknown, token?: unknown }} data
  * @returns {Promise<
  *   { ok: true, code: string, salonId: number, membreId: number, pseudo: string, sessionId: string }
- *   | { ok: false, raison: 'invalide' | 'inconnu' | 'ferme' | 'non_membre' | 'banni', erreur: string }
+ *   | { ok: false, raison: 'invalide' | 'inconnu' | 'ferme' | 'banni', erreur: string }
  * >}
  */
 export async function rejoindreSalon(io, socket, data) {
@@ -88,7 +111,7 @@ export async function rejoindreSalon(io, socket, data) {
     return { ok: false, raison: 'inconnu', erreur: "Ce salon n'existe pas." };
   }
 
-  const membre = await prisma.membreSalon.findUnique({
+  let membre = await prisma.membreSalon.findUnique({
     where: {
       idSalon_sessionId: {
         idSalon: salon.idSalon,
@@ -104,11 +127,25 @@ export async function rejoindreSalon(io, socket, data) {
       return { ok: false, raison: 'ferme', erreur: 'Ce salon est fermé.' };
     }
 
-    return {
-      ok: false,
-      raison: 'non_membre',
-      erreur: "Rejoins le salon avant d'entrer.",
-    };
+    // Comme dans l'ancien sockets/membres.js : rejoindre un salon ouvert
+    // (re)crée l'inscription. C'est nécessaire maintenant que la ligne du
+    // membre est supprimée quand il quitte le salon : sinon, une simple
+    // reconnexion Socket.io échouerait.
+    membre = await prisma.membreSalon.upsert({
+      where: {
+        idSalon_sessionId: {
+          idSalon: salon.idSalon,
+          sessionId,
+        },
+      },
+      update: {},
+      create: {
+        idSalon: salon.idSalon,
+        idCompte: extraireIdCompte(data && data.token),
+        pseudo: resoudrePseudo(data && data.pseudo),
+        sessionId,
+      },
+    });
   }
 
   const filtreCompte = membre.idCompte === null
@@ -134,12 +171,55 @@ export async function rejoindreSalon(io, socket, data) {
     };
   }
 
-  await prisma.membreSalon
-    .update({
+  // Un autre gestionnaire (room:join / chat:join) a pu rejoindre le salon
+  // pendant qu'on attendait la base : inutile de refaire le travail.
+  const dejaRejoint = socket.data.salon;
+
+  if (
+    dejaRejoint &&
+    dejaRejoint.code === code &&
+    dejaRejoint.sessionId === sessionId
+  ) {
+    return { ok: true, ...dejaRejoint };
+  }
+
+  try {
+    await prisma.membreSalon.update({
       where: { idMembre: membre.idMembre },
       data: { socketId: socket.id },
-    })
-    .catch(() => {});
+    });
+  } catch (err) {
+    // La ligne a pu être supprimée entre-temps par la déconnexion d'une
+    // autre connexion du même membre : on la recrée.
+    if (err.code === 'P2025') {
+      await prisma.membreSalon
+        .create({
+          data: {
+            idSalon: salon.idSalon,
+            idCompte: membre.idCompte,
+            pseudo: membre.pseudo,
+            sessionId,
+            socketId: socket.id,
+          },
+        })
+        .catch(() => {});
+    }
+  }
+
+  // Le socket a pu se déconnecter pendant les requêtes en base (recherche du
+  // salon, du membre, vérification du bannissement...). Dans ce cas le handler
+  // « disconnect » est déjà passé : on ne doit surtout pas ajouter une présence
+  // fantôme qui resterait affichée comme en ligne pour toujours.
+  if (!socket.connected) {
+    await prisma.membreSalon
+      .updateMany({
+        where: { socketId: socket.id },
+        data: { socketId: null },
+      })
+      .catch(() => {});
+
+    return { ok: false, raison: 'invalide', erreur: 'Connexion interrompue.' };
+  }
 
   socket.join(code);
 
@@ -156,6 +236,29 @@ export async function rejoindreSalon(io, socket, data) {
   const etaitDejaEnLigne = registreSalon(code).has(sessionId);
 
   ajouterEnLigne(code, sessionId, socket.id);
+
+  // Une déconnexion simultanée du même membre a pu supprimer la ligne pendant
+  // qu'on rejoignait : on la rétablit avant de diffuser la présence.
+  if (salon.status === 1) {
+    await prisma.membreSalon
+      .upsert({
+        where: {
+          idSalon_sessionId: {
+            idSalon: salon.idSalon,
+            sessionId,
+          },
+        },
+        update: {},
+        create: {
+          idSalon: salon.idSalon,
+          idCompte: membre.idCompte,
+          pseudo: membre.pseudo,
+          sessionId,
+        },
+      })
+      .catch(() => {});
+  }
+
   diffuserPresence(io, code);
 
   if (!etaitDejaEnLigne) {
@@ -201,13 +304,14 @@ export async function deconnecterMembre(io, code, sessionId, evenement) {
 
 export function initPresence(io) {
   io.on('connection', (socket) => {
-    socket.on('disconnect', () => {
+    socket.on('disconnect', async () => {
       const salon = socket.data.salon;
 
       if (!salon) return;
 
       retirerEnLigne(salon.code, salon.sessionId, socket.id);
 
+      // Ce socket n'est plus le socket actif de l'inscription.
       prisma.membreSalon
         .updateMany({
           where: { socketId: socket.id },
@@ -215,9 +319,61 @@ export function initPresence(io) {
         })
         .catch(() => {});
 
+      const encoreEnLigne = listerSessionsEnLigne(salon.code).includes(
+        salon.sessionId
+      );
+
+      if (!encoreEnLigne) {
+        try {
+          const salonBdd = await prisma.salon.findUnique({
+            where: { idSalon: salon.salonId },
+            select: { status: true },
+          });
+
+          // Comme dans l'ancien sockets/membres.js : le membre qui quitte le
+          // salon est retiré de la liste. Pour un salon fermé, on conserve
+          // l'inscription afin qu'il puisse revenir (elle reste masquée par
+          // le filtre de présence de l'API).
+          if (salonBdd && salonBdd.status === 1) {
+            await prisma.membreSalon.deleteMany({
+              where: {
+                idSalon: salon.salonId,
+                sessionId: salon.sessionId,
+              },
+            });
+
+            // Une reconnexion du même membre a pu rejoindre le salon pendant
+            // la suppression : on recrée alors son inscription.
+            if (listerSessionsEnLigne(salon.code).includes(salon.sessionId)) {
+              await prisma.membreSalon
+                .upsert({
+                  where: {
+                    idSalon_sessionId: {
+                      idSalon: salon.salonId,
+                      sessionId: salon.sessionId,
+                    },
+                  },
+                  update: {},
+                  create: {
+                    idSalon: salon.salonId,
+                    idCompte: salon.idCompte ?? null,
+                    pseudo: salon.pseudo,
+                    sessionId: salon.sessionId,
+                  },
+                })
+                .catch(() => {});
+            }
+          }
+        } catch (err) {
+          console.error('[presence] suppression du membre :', err.message);
+        }
+      }
+
+      // Diffusé après la suppression : les autres clients rechargent ainsi
+      // une liste déjà à jour.
       diffuserPresence(io, salon.code);
 
-      if (!listerSessionsEnLigne(salon.code).includes(salon.sessionId)) {
+      if (!encoreEnLigne) {
         const texteDepart = `${salon.pseudo} a quitté le salon.`;
 
         socket.to(salon.code).emit('salon:notification', {

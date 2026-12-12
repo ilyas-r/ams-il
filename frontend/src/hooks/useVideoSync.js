@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { socket } from '../services/socket';
-import { obtenirSessionId } from '../services/session';
+import { obtenirPseudoLocal, obtenirSessionId } from '../services/session';
 import { extraireIdYoutube } from '../utils/youtube';
 import { useLangue } from '../i18n/useLangue';
 import { traduire } from '../i18n/traductions';
@@ -22,7 +22,12 @@ export function useVideoSync(roomId) {
 
     function onConnect() {
       setEstConnecte(true);
-      socket.emit('room:join', { roomId, sessionId });
+      socket.emit('room:join', {
+        roomId,
+        sessionId,
+        pseudo: obtenirPseudoLocal(),
+        token: localStorage.getItem('token') || null,
+      });
     }
 
     function onDisconnect() {
