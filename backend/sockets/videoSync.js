@@ -1,5 +1,6 @@
 import { prisma } from '../prisma.js';
 import { rejoindreSalon } from './presence.js';
+import { enregistrerHistoriqueSalon } from './historique.js';
 
 // On stocke l'état de chaque salon en mémoire :
 // { [idSalon]: { playlist, videoId, isPlaying, currentTime, updatedAt, finEnCours } }
@@ -118,7 +119,7 @@ function estCreateur(socket) {
 // Recharge la liste de lecture depuis la BDD et met à jour l'état en mémoire.
 // - demarrer = false : simple chargement (vidéo prête mais en pause) ;
 // - demarrer = true : si la vidéo en cours change, la nouvelle démarre.
-async function rechargerPlaylistEnMemoire(roomId, salonId, { demarrer = false } = {}) {
+async function rechargerPlaylistEnMemoire(roomId, salonId, { demarrer = false, io = null } = {}) {
   const videosBdd = await prisma.video.findMany({
     where: { idSalon: salonId },
     orderBy: { rang: 'asc' },
@@ -153,6 +154,17 @@ async function rechargerPlaylistEnMemoire(roomId, salonId, { demarrer = false } 
     salon.currentTime = 0;
     salon.isPlaying = demarrer;
     salon.updatedAt = Date.now();
+  }
+
+  // Une nouvelle vidéo démarre : on l'ajoute à l'historique des membres
+  // connectés qui possèdent un compte.
+  if (changementDeCourante && demarrer && io) {
+    enregistrerHistoriqueSalon(io, roomId, {
+      idVideo: nouvelleCourante.idVideo,
+      url: nouvelleCourante.url,
+    }).catch((err) => {
+      console.error('[historique]', err.message);
+    });
   }
 
   return salon;
@@ -281,7 +293,7 @@ export function initVideoSync(io) {
 
       try {
         await ajouterVideoEnBdd(salonIdBdd, urlBrute);
-        await rechargerPlaylistEnMemoire(idSalon, salonIdBdd, { demarrer: true });
+        await rechargerPlaylistEnMemoire(idSalon, salonIdBdd, { demarrer: true, io });
         diffuserEtatSalon(io, idSalon);
       } catch (err) {
         console.error('Erreur ajout vidéo en BDD :', err);
@@ -320,7 +332,7 @@ export function initVideoSync(io) {
           await renumeroterPlaylist(tx, salonIdBdd);
         });
 
-        await rechargerPlaylistEnMemoire(idSalon, salonIdBdd, { demarrer: true });
+        await rechargerPlaylistEnMemoire(idSalon, salonIdBdd, { demarrer: true, io });
         diffuserEtatSalon(io, idSalon);
       } catch (err) {
         console.error('Erreur suppression vidéo en BDD :', err);
@@ -383,7 +395,7 @@ export function initVideoSync(io) {
           }
         });
 
-        await rechargerPlaylistEnMemoire(idSalon, salonIdBdd, { demarrer: true });
+        await rechargerPlaylistEnMemoire(idSalon, salonIdBdd, { demarrer: true, io });
         diffuserEtatSalon(io, idSalon);
       } catch (err) {
         console.error('Erreur réordonnancement de la liste :', err);
@@ -422,7 +434,7 @@ export function initVideoSync(io) {
           await renumeroterPlaylist(tx, salonIdBdd);
         });
 
-        await rechargerPlaylistEnMemoire(idSalon, salonIdBdd, { demarrer: true });
+        await rechargerPlaylistEnMemoire(idSalon, salonIdBdd, { demarrer: true, io });
         diffuserEtatSalon(io, idSalon);
       } catch (err) {
         console.error('Erreur passage à la vidéo suivante :', err);

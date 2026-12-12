@@ -48,6 +48,8 @@ CREATE TABLE IF NOT EXISTS membre_salon (
 CREATE INDEX IF NOT EXISTS idx_membre_salon_compte
   ON membre_salon (id_compte);
 
+ALTER TABLE historique ADD COLUMN IF NOT EXISTS titre VARCHAR(200);
+
 CREATE TABLE IF NOT EXISTS bannissement (
     id_bannissement INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     id_salon INT NOT NULL,

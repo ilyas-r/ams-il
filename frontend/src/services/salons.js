@@ -6,7 +6,7 @@ function jeton() {
   return localStorage.getItem('token');
 }
 
-async function requete(chemin, options = {}) {
+export async function requete(chemin, options = {}) {
   const entetes = { ...(options.headers || {}) };
 
   if (options.body) {

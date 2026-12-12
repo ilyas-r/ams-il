@@ -3,6 +3,7 @@ import { useState, useEffect } from 'react';
 import { useLangue } from '../i18n/useLangue';
 import { traduire } from '../i18n/traductions';
 import { Eye, EyeOff } from 'lucide-react';
+import HistoriqueVideos from '../components/HistoriqueVideos';
 
 export default function ModifierProfil() {
   const { t } = useLangue();
@@ -175,6 +176,7 @@ async function confirmerSuppression() {
           </Link>
         </div>
       ) : (
+      <>
       <div className="card-dark w3-padding-32 login-card">
 
         <div className="w3-container w3-center">
@@ -336,6 +338,11 @@ async function confirmerSuppression() {
             </form>
           </div>
         </div>
+
+        <div className="card-dark w3-padding-32 w3-round w3-margin-top historique-carte">
+          <HistoriqueVideos />
+        </div>
+      </>
       )}
     </div>
   );

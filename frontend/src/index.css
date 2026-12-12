@@ -1010,3 +1010,58 @@ label {
   color: inherit;
   z-index: 1;
 }
+
+/* HISTORIQUE DES VIDÉOS */
+.historique-carte {
+  max-width: 720px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.historique-titre {
+  margin: 0 0 4px;
+}
+
+.historique-aide {
+  color: var(--text-muted);
+  font-size: 13px;
+  margin: 0 0 16px;
+}
+
+.historique-liste {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.historique-item {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 14px;
+}
+
+.historique-lien {
+  color: var(--text-main);
+  font-weight: bold;
+  word-break: break-word;
+  text-decoration: none;
+}
+
+.historique-lien:hover {
+  color: var(--blaze-yellow);
+  text-decoration: underline;
+}
+
+.historique-date {
+  color: var(--text-muted);
+  font-size: 13px;
+  white-space: nowrap;
+}

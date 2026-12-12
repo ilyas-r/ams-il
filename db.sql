@@ -98,6 +98,7 @@ CREATE TABLE historique (
     id_compte INT NOT NULL,
     id_video INT NULL,
     video_url TEXT NOT NULL,
+    titre VARCHAR(200),
     watched_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     CONSTRAINT fk_historique_compte
         FOREIGN KEY (id_compte) REFERENCES compte(id_compte)

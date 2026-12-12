@@ -279,6 +279,45 @@ app.delete('/api/profil', verifierToken, async (req, res) => {
   }
 });
 
+// Historique des vidéos regardées par l'utilisateur connecté.
+// Trié du plus récent au plus ancien.
+app.get('/api/historique', verifierToken, async (req, res) => {
+  try {
+    const limite = Math.min(
+      Math.max(Number(req.query.limit) || 100, 1),
+      200
+    );
+
+    const entrees = await prisma.historique.findMany({
+      where: { idCompte: req.id_compte },
+      orderBy: { watchedAt: 'desc' },
+      take: limite,
+      select: {
+        idHistorique: true,
+        videoUrl: true,
+        titre: true,
+        watchedAt: true,
+      },
+    });
+
+    return res.json({
+      historique: entrees.map((entree) => ({
+        id_historique: entree.idHistorique,
+        titre: entree.titre,
+        url: entree.videoUrl,
+        regarde_le: entree.watchedAt,
+      })),
+    });
+
+  } catch (err) {
+    console.error('[historique]', err.message);
+
+    return res.status(500).json({
+      erreur: "Impossible de récupérer l'historique des vidéos."
+    });
+  }
+});
+
 // Création d'un salon.
 // Le créateur est automatiquement inscrit comme membre du salon.
 app.post('/api/salons', verifierToken, async (req, res) => {
