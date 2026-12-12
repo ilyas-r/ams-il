@@ -91,11 +91,7 @@ export function initVideoSync(io) {
   io.on('connection', (socket) => {
     // Un utilisateur rejoint un salon
     socket.on('room:join', async (data) => {
-      const donnees = typeof data === 'string'
-        ? { roomId: data }
-        : (data || {});
-
-      const acces = await rejoindreSalon(io, socket, donnees);
+      const acces = await rejoindreSalon(io, socket, data || {});
 
       if (!acces.ok) {
         socket.emit('salon:refuse', {

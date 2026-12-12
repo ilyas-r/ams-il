@@ -6,11 +6,6 @@ const dernierEnvoiParSocket = {};
 const LONGUEUR_MAX_MESSAGE = 500;
 const DELAI_ANTISPAM_MS = 3000;
 
-function genererPseudoInvite() {
-  const numero = Math.floor(100 + Math.random() * 900);
-  return `Invité-${numero}`;
-}
-
 function nettoyerChatSiVide(io, idSalon) {
   const membres = io.sockets.adapter.rooms.get(idSalon);
   if (!membres || membres.size === 0) {
@@ -21,11 +16,7 @@ function nettoyerChatSiVide(io, idSalon) {
 export function initChat(io) {
   io.on('connection', (socket) => {
     socket.on('chat:join', async (data) => {
-      const donnees = typeof data === 'string'
-        ? { roomId: data }
-        : (data || {});
-
-      const acces = await rejoindreSalon(io, socket, donnees);
+      const acces = await rejoindreSalon(io, socket, data || {});
 
       if (!acces.ok) {
         socket.emit('chat:error', { message: acces.erreur });
@@ -33,7 +24,7 @@ export function initChat(io) {
       }
 
       const idSalon = acces.code;
-      const pseudo = acces.pseudo || genererPseudoInvite();
+      const pseudo = acces.pseudo;
 
       socket.data.chatRoomId = idSalon;
       socket.data.pseudo = pseudo;
@@ -85,7 +76,7 @@ export function initChat(io) {
 
       const message = {
         id: `${maintenant}-${Math.random().toString(36).slice(2, 8)}`,
-        pseudo: socket.data.pseudo || genererPseudoInvite(),
+        pseudo: socket.data.pseudo,
         contenu: contenu,
         envoyeLe: maintenant,
       };

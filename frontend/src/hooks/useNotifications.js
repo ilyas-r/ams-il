@@ -6,7 +6,7 @@ export function useNotifications(socket) {
     const [notifications, setNotifications] = useState([]);
 
     useEffect(() => {
-        function onNotificaiton(notif) {
+        function onNotification(notif) {
             setNotifications((precedentes) => [...precedentes, notif]);
 
             setTimeout(() => {
@@ -15,11 +15,11 @@ export function useNotifications(socket) {
                 );
             }, TEMPS_AFF);
         }
-        
-        socket.on('salon:notification', onNotificaiton);
+
+        socket.on('salon:notification', onNotification);
 
         return () => {
-            socket.off('salon:notification', onNotificaiton);
+            socket.off('salon:notification', onNotification);
         };
     }, [socket]);
     return {notifications};

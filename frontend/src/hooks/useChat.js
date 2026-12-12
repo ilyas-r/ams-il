@@ -12,10 +12,10 @@ function recupererPseudoLocal() {
       if (utilisateur && utilisateur.pseudo) return utilisateur.pseudo;
     }
   } catch {
-    // On retombe sur le pseudo d'invité ci-dessous.
+    // Le serveur enverra le pseudo via chat:pseudo.
   }
 
-  return localStorage.getItem('pseudoInvite');
+  return '';
 }
 
 export function useChat(socket, roomId) {

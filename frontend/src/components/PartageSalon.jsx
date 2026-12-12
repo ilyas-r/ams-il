@@ -4,7 +4,7 @@ export default function PartageSalon({ roomId }) {
     const [copie, setCopie] = useState(false);
 
     const lienSalon = `${window.location.origin}/salon/${roomId}`;
-    const textePartage = `Rejoins moi sur JW`;
+    const textePartage = 'Rejoins-moi sur JustWatch';
 
     const lienFacebook = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(lienSalon)}`;
     const lienX = `https://twitter.com/intent/tweet?text=${encodeURIComponent(textePartage)}&url=${encodeURIComponent(lienSalon)}`;
@@ -15,7 +15,7 @@ export default function PartageSalon({ roomId }) {
             setCopie(true);
             setTimeout(() => setCopie(false), 2000);
         } catch {
-            window.prompt('temtez ce lien', lienSalon);
+            window.prompt('Copiez ce lien :', lienSalon);
         }
     }
 

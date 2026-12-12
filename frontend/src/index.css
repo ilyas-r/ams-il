@@ -434,12 +434,6 @@ label {
   pointer-events: none;
 }
 
-.jw-shortcuts-hint {
-  color: var(--text-muted);
-  font-size: 13px;
-  margin-bottom: 0;
-}
-
 /* Message automatique dans le chat (arrivée / départ d'un membre) */
 .jw-chat-system {
   color: var(--text-muted);
