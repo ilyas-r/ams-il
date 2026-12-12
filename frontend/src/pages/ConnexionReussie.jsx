@@ -10,7 +10,7 @@ export default function ConnexionReussie() {
 
         <p>Bienvenue ! Tu es maintenant connecté à ton compte.</p>
 
-        <div className="w3-container w3-margin-top jw-actions-row">
+        <div className="w3-margin-top jw-actions-row">
           <Link
             to="/"
             className="w3-button w3-round btn-blaze"

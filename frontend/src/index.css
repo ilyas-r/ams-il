@@ -189,8 +189,10 @@ label {
 
 /* LOGIN */
 .login-card {
-  max-width: 400px;
+  max-width: 440px;
   margin: auto;
+  padding-left: 24px;
+  padding-right: 24px;
 }
 
 .login-subtitle {
@@ -486,7 +488,13 @@ label {
   justify-content: center;
   align-items: center;
   flex-wrap: wrap;
-  gap: 12px;
+  gap: 10px;
+}
+
+.jw-actions-row .w3-button {
+  padding: 8px 14px;
+  font-size: 14px;
+  white-space: nowrap;
 }
 
 /* SALONS */

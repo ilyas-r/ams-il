@@ -5,17 +5,13 @@ import { Link, useNavigate } from 'react-router-dom';
 export default function Header() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [connecte, setConnecte] = useState(false);
-  const [utilisateur, setUtilisateur] = useState(null);
 
   const navigate = useNavigate();
 
   useEffect(() => {
   function verifierConnexion() {
     const token = localStorage.getItem('token');
-    const user = localStorage.getItem('utilisateur');
-
     setConnecte(!!token);
-    setUtilisateur(user ? JSON.parse(user) : null);
   }
 
   verifierConnexion();
@@ -32,7 +28,6 @@ export default function Header() {
     localStorage.removeItem('utilisateur');
 
     setConnecte(false);
-    setUtilisateur(null);
     setIsMenuOpen(false);
 
     navigate('/');
@@ -50,9 +45,6 @@ export default function Header() {
 
         {connecte ? (
           <>
-            <span className="nav-link">
-              {utilisateur?.pseudo} Connecté
-            </span>
             <Link to="/modifier-profil" className="w3-button w3-hover-none nav-link">
               Mon profil
             </Link>
@@ -71,7 +63,6 @@ export default function Header() {
         )}
 
         <Link to="/" className="w3-button w3-hover-none nav-link">Accueil</Link>
-        <Link to="/video" className="w3-button w3-hover-none nav-link">video</Link>
         <Link to="/support" className="w3-button w3-hover-none nav-link">Support</Link>
 
       </div>
@@ -86,9 +77,6 @@ export default function Header() {
         <div className="w3-bar-block w3-hide-large w3-hide-medium header-mobile-menu">
           {connecte ? (
             <>
-              <div className="w3-bar-item nav-link">
-                Bonjour {utilisateur?.pseudo}
-              </div>
               <Link to="/modifier-profil" onClick={() => setIsMenuOpen(false)} className="w3-bar-item w3-button w3-padding-16 nav-link">
                 Mon profil
               </Link>
@@ -112,9 +100,6 @@ export default function Header() {
 
           <Link to="/" onClick={() => setIsMenuOpen(false)} className="w3-bar-item w3-button w3-padding-16 nav-link">
             Accueil
-          </Link>
-          <Link to="/video" onClick={() => setIsMenuOpen(false)} className="w3-bar-item w3-button w3-padding-16 nav-link">
-            video
           </Link>
           <Link to="/support" onClick={() => setIsMenuOpen(false)} className="w3-bar-item w3-button w3-padding-16 nav-link">
             Support
