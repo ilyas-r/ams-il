@@ -1,3 +1,4 @@
+import { prisma } from '../prisma.js';
 import { rejoindreSalon } from './presence.js';
 
 // On stocke l'état de chaque salon en mémoire : { [idSalon]: { videoId, isPlaying, currentTime, updatedAt } }
@@ -103,8 +104,33 @@ export function initVideoSync(io) {
 
       const idSalon = acces.code;
       socket.data.roomId = idSalon;
+      socket.data.salonIdBdd = acces.salonId;
 
-      // envoie l'état de la vidéo a la personne qui viens de rejoindre le salon 
+      // Si le salon n'est pas encore en mémoire, on recharge la dernière vidéo depuis la BDD
+      if (!salons[idSalon]) {
+        const salon = recupererSalon(idSalon);
+        try {
+          const videoBdd = await prisma.video.findUnique({
+            where: {
+              idSalon_rang: {
+                idSalon: acces.salonId,
+                rang: 0,
+              },
+            },
+          });
+
+          if (videoBdd) {
+            const videoId = extraireIdYoutube(videoBdd.url);
+            if (videoId) {
+              salon.videoId = videoId;
+            }
+          }
+        } catch (err) {
+          console.error('Erreur chargement vidéo depuis la BDD :', err);
+        }
+      }
+
+      // envoie l'état de la vidéo à la personne qui vient de rejoindre le salon
       const salon = recupererSalon(idSalon);
       socket.emit('video:state', calculerEtatSalon(salon));
     });
@@ -116,11 +142,13 @@ export function initVideoSync(io) {
     });
 
     // Un utilisateur charge une nouvelle vidéo YouTube
-    socket.on('video:change', (data) => {
+    socket.on('video:change', async (data) => {
       const idSalon = socket.data.roomId;
+      const salonIdBdd = socket.data.salonIdBdd;
       if (!idSalon) return;
 
-      const videoId = extraireIdYoutube(data ? data.url : '');
+      const urlBrute = data && typeof data.url === 'string' ? data.url.trim() : '';
+      const videoId = extraireIdYoutube(urlBrute);
       if (!videoId) {
         socket.emit('video:error', {
           message: 'Lien YouTube invalide. Seules les vidéos YouTube sont acceptées.',
@@ -133,6 +161,28 @@ export function initVideoSync(io) {
       salon.isPlaying = true;
       salon.currentTime = 0;
       salon.updatedAt = Date.now();
+
+      // Enregistre la vidéo en cours dans la table video (rang 0)
+      if (salonIdBdd) {
+        try {
+          await prisma.video.upsert({
+            where: {
+              idSalon_rang: {
+                idSalon: salonIdBdd,
+                rang: 0,
+              },
+            },
+            update: { url: urlBrute },
+            create: {
+              idSalon: salonIdBdd,
+              url: urlBrute,
+              rang: 0,
+            },
+          });
+        } catch (err) {
+          console.error('Erreur enregistrement vidéo en BDD :', err);
+        }
+      }
 
       // envoi de la nouvelle video au salon
       io.to(idSalon).emit('video:state', calculerEtatSalon(salon));

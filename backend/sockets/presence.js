@@ -147,6 +147,7 @@ export async function rejoindreSalon(io, socket, data) {
     code,
     salonId: salon.idSalon,
     membreId: membre.idMembre,
+    idCompte: membre.idCompte,
     pseudo: membre.pseudo,
     sessionId,
   };

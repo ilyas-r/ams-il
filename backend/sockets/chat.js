@@ -1,17 +1,11 @@
+import { prisma } from '../prisma.js';
 import { rejoindreSalon } from './presence.js';
 
-const messagesParSalon = {};
 const dernierEnvoiParSocket = {};
 
 const LONGUEUR_MAX_MESSAGE = 500;
 const DELAI_ANTISPAM_MS = 3000;
-
-function nettoyerChatSiVide(io, idSalon) {
-  const membres = io.sockets.adapter.rooms.get(idSalon);
-  if (!membres || membres.size === 0) {
-    delete messagesParSalon[idSalon];
-  }
-}
+const LIMITE_HISTORIQUE_CHAT = 100;
 
 export function initChat(io) {
   io.on('connection', (socket) => {
@@ -27,19 +21,38 @@ export function initChat(io) {
       const pseudo = acces.pseudo;
 
       socket.data.chatRoomId = idSalon;
+      socket.data.chatSalonId = acces.salonId;
+      socket.data.idCompte = acces.idCompte ?? null;
       socket.data.pseudo = pseudo;
 
-      if (!messagesParSalon[idSalon]) {
-        messagesParSalon[idSalon] = [];
-      }
-
       socket.emit('chat:pseudo', pseudo);
-      socket.emit('chat:history', messagesParSalon[idSalon]);
+
+      try {
+        const messagesBdd = await prisma.message.findMany({
+          where: { idSalon: acces.salonId },
+          include: { compte: { select: { pseudo: true } } },
+          orderBy: { sentAt: 'asc' },
+          take: LIMITE_HISTORIQUE_CHAT,
+        });
+
+        const historique = messagesBdd.map((msg) => ({
+          id: String(msg.idMessage),
+          pseudo: msg.compte ? msg.compte.pseudo : 'Invité',
+          contenu: msg.contenu,
+          envoyeLe: msg.sentAt.getTime(),
+        }));
+
+        socket.emit('chat:history', historique);
+      } catch (err) {
+        console.error('Erreur chargement historique chat :', err);
+        socket.emit('chat:history', []);
+      }
     });
 
-    socket.on('chat:send', (data) => {
+    socket.on('chat:send', async (data) => {
       const idSalon = socket.data.chatRoomId;
-      if (!idSalon || !socket.rooms.has(idSalon)) return;
+      const salonIdBdd = socket.data.chatSalonId;
+      if (!idSalon || !salonIdBdd || !socket.rooms.has(idSalon)) return;
 
       const texteBrut = data && typeof data.contenu === 'string' ? data.contenu : '';
       const contenu = texteBrut.trim();
@@ -70,29 +83,33 @@ export function initChat(io) {
 
       dernierEnvoiParSocket[socket.id] = maintenant;
 
-      if (!messagesParSalon[idSalon]) {
-        messagesParSalon[idSalon] = [];
+      try {
+        const msgBdd = await prisma.message.create({
+          data: {
+            idSalon: salonIdBdd,
+            idCompte: socket.data.idCompte ?? null,
+            contenu,
+          },
+        });
+
+        const message = {
+          id: String(msgBdd.idMessage),
+          pseudo: socket.data.pseudo,
+          contenu: msgBdd.contenu,
+          envoyeLe: msgBdd.sentAt.getTime(),
+        };
+
+        io.to(idSalon).emit('chat:message', message);
+      } catch (err) {
+        console.error('Erreur enregistrement message chat :', err);
+        socket.emit('chat:error', {
+          message: "Impossible d'enregistrer le message.",
+        });
       }
-
-      const message = {
-        id: `${maintenant}-${Math.random().toString(36).slice(2, 8)}`,
-        pseudo: socket.data.pseudo,
-        contenu: contenu,
-        envoyeLe: maintenant,
-      };
-
-      messagesParSalon[idSalon].push(message);
-
-      io.to(idSalon).emit('chat:message', message);
     });
 
     socket.on('disconnect', () => {
       delete dernierEnvoiParSocket[socket.id];
-
-      const idSalon = socket.data.chatRoomId;
-      if (idSalon) {
-        nettoyerChatSiVide(io, idSalon);
-      }
     });
   });
 }
