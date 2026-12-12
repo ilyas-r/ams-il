@@ -1,5 +1,6 @@
 import 'dotenv/config';
 import express from 'express';
+import { randomUUID } from 'node:crypto';
 import { prisma, testerConnexion, fermerConnexion } from './prisma.js';
 import http from 'node:http';
 import { Server } from 'socket.io';
@@ -124,7 +125,8 @@ app.get('/api/profil', verifierToken, async (req, res) => {
 });
 
 
- // Modification du profil de l'utilisateur connecté
+
+// Modification du profil de l'utilisateur connecté
 app.put('/api/profil', verifierToken, async (req, res) => {
   try {
     const { username, pseudo, password } = req.body;
@@ -135,17 +137,40 @@ app.put('/api/profil', verifierToken, async (req, res) => {
       });
     }
 
-    if (username.length > 16 || pseudo.length > 16) {
+    const compteActuel = await prisma.compte.findUnique({
+      where: { idCompte: req.id_compte },
+      select: { username: true, pseudo: true }
+    });
+
+    if (!compteActuel) {
+      return res.status(404).json({
+        erreur: 'Utilisateur introuvable.'
+      });
+    }
+    // Vérif nom user
+    const regexUsername = /^(?=.{3,16}$)[A-Za-z][A-Za-z0-9.]*[A-Za-z0-9]$/;
+    if (username !== compteActuel.username && !regexUsername.test(username)) {
       return res.status(400).json({
-        erreur: 'Le username et le pseudo doivent faire 16 caractères maximum.'
+        erreur: "Nom d'utilisateur invalide."
       });
     }
 
-    if (password && (password.length < 8 || password.length > 32)) {
+    // Vérif pseudo
+    const regexPseudo = /^[^\s]{3,16}$/;
+    if (pseudo !== compteActuel.pseudo && !regexPseudo.test(pseudo)) {
       return res.status(400).json({
-        erreur: 'Le mot de passe doit faire entre 8 et 32 caractères.'
+        erreur: "Nom d'affichage invalide."
       });
     }
+    // Vérif nv mdp (si renseigné)
+    const regexPassword = /^(?=.*[A-Z])(?=.*[a-z])(?=.*[0-9])(?=.*[&*<>%_.-])[A-Za-z0-9&*<>%_.-]{8,32}$/;
+    if (password && !regexPassword.test(password)) {
+      return res.status(400).json({
+        erreur: 'Format du mot de passe invalide.'
+      });
+    }
+
+    // Hachage nv mdp
     let passwordHash = null;
 
     if (password) {
@@ -158,6 +183,7 @@ app.put('/api/profil', verifierToken, async (req, res) => {
       donnees.passwordHash = passwordHash;
     }
 
+    // Modification dans la base de données
     const utilisateur = await prisma.compte.update({
       where: { idCompte: req.id_compte },
       data: donnees,
@@ -180,6 +206,7 @@ app.put('/api/profil', verifierToken, async (req, res) => {
     });
 
   } catch (err) {
+    // Nom d'utilisateur déjà pris
     if (err.code === 'P2002') {
       return res.status(409).json({
         erreur: "Ce nom d'utilisateur est déjà utilisé."
@@ -223,20 +250,43 @@ app.delete('/api/profil', verifierToken, async (req, res) => {
 });
 
 // Création d'un salon.
+// Le créateur est automatiquement inscrit comme membre du salon.
 app.post('/api/salons', verifierToken, async (req, res) => {
   try {
-    const resultat = validerNomSalon(req.body ? req.body.nom : undefined);
+    const corps = req.body || {};
+    const resultat = validerNomSalon(corps.nom);
 
     if (!resultat.valide) {
       return res.status(400).json({ erreur: resultat.erreur });
     }
 
-    const resultatSlots = validerSlotsSalon(
-      req.body ? req.body.slots : undefined
-    );
+    const resultatSlots = validerSlotsSalon(corps.slots);
 
     if (!resultatSlots.valide) {
       return res.status(400).json({ erreur: resultatSlots.erreur });
+    }
+
+    const sessionId = typeof corps.sessionId === 'string'
+      ? corps.sessionId.trim()
+      : '';
+
+    if (sessionId !== '' && !estSessionValide(sessionId)) {
+      return res.status(400).json({ erreur: 'Session invalide.' });
+    }
+
+    // Un client peut ne pas fournir de session (ancienne version du frontend).
+    // On en génère une pour que le créateur soit tout de même inscrit.
+    const sessionIdMembre = sessionId === '' ? randomUUID() : sessionId;
+
+    const compte = await prisma.compte.findUnique({
+      where: { idCompte: req.id_compte },
+      select: { pseudo: true },
+    });
+
+    if (!compte) {
+      return res.status(401).json({
+        erreur: 'Compte introuvable. Reconnecte-toi.'
+      });
     }
 
     // On retente la génération du code en cas de collision (très rare).
@@ -251,6 +301,15 @@ app.post('/api/salons', verifierToken, async (req, res) => {
             code,
             status: 1,
             slots: resultatSlots.slots,
+            // Le créateur rejoint le salon dès sa création : l'inscription
+            // est créée en même temps que le salon.
+            membres: {
+              create: {
+                idCompte: req.id_compte,
+                pseudo: compte.pseudo,
+                sessionId: sessionIdMembre,
+              },
+            },
           },
         });
 
@@ -714,42 +773,8 @@ app.post('/api/salons/:code/membres/:idMembre/bannir', verifierToken, async (req
   }
 });
 
-// Lever un bannissement.
-app.delete('/api/salons/:code/bannis/:idBannissement', verifierToken, async (req, res) => {
-  try {
-    const salon = await chargerSalonCreateur(req, res);
-    if (!salon) return;
-
-    const idBannissement = Number(req.params.idBannissement);
-
-    if (!Number.isInteger(idBannissement) || idBannissement <= 0) {
-      return res.status(400).json({ erreur: 'Bannissement invalide.' });
-    }
-
-    const bannissement = await prisma.bannissement.findFirst({
-      where: { idBannissement, idSalon: salon.idSalon },
-    });
-
-    if (!bannissement) {
-      return res.status(404).json({ erreur: 'Bannissement introuvable.' });
-    }
-
-    await prisma.bannissement.delete({
-      where: { idBannissement: bannissement.idBannissement },
-    });
-
-    return res.json({
-      message: `${bannissement.pseudo} peut de nouveau rejoindre le salon.`,
-    });
-
-  } catch (err) {
-    console.error('[levée bannissement]', err.message);
-
-    return res.status(500).json({
-      erreur: 'Impossible de lever ce bannissement.'
-    });
-  }
-});
+// Un bannissement est définitif : aucune route ne permet de le lever.
+// (La route DELETE /bannis/:idBannissement a été volontairement supprimée.)
 
 // Ouvrir ou fermer un salon (créateur uniquement).
 // 1 = ouvert (on peut rejoindre), 0 = fermé (plus de nouveaux membres).
@@ -820,25 +845,51 @@ app.get('/api/sante', async (req, res) => {
   }
 });
 
-// Inscription d'un nouvel utilisateur
+// création d'un nouvel utilisateur
+
+ // création d'un nouvel utilisateur
 app.post('/api/inscription', async (req, res) => {
   try {
     const { username, pseudo, password } = req.body;
 
+    // Vérifier que tous les champs sont remplis
     if (!username || !pseudo || !password) {
       return res.status(400).json({
         erreur: 'Tous les champs sont obligatoires.'
       });
     }
 
-    if (username.length > 16 || pseudo.length > 16) {
+    // Vérification du nom d'utilisateur
+    const regexUsername = /^(?=.{3,16}$)[A-Za-z][A-Za-z0-9.]*[A-Za-z0-9]$/;
+
+    if (!regexUsername.test(username)) {
       return res.status(400).json({
-        erreur: 'Le username et le pseudo doivent faire 16 caractères maximum.'
+        erreur: "Nom d'utilisateur invalide."
       });
     }
 
+    // Vérification du nom d'affichage
+    const regexPseudo = /^[^\s]{3,16}$/;
+
+    if (!regexPseudo.test(pseudo)) {
+      return res.status(400).json({
+        erreur: "Nom d'affichage invalide."
+      });
+    }
+
+    // Vérification du mot de passe
+    const regexPassword = /^(?=.*[A-Z])(?=.*[a-z])(?=.*[0-9])(?=.*[&*<>%_.-])[A-Za-z0-9&*<>%_.-]{8,32}$/;
+
+    if (!regexPassword.test(password)) {
+      return res.status(400).json({
+        erreur: "Mot de passe invalide."
+      });
+    }
+
+    // Hachage du mot de passe
     const passwordHash = await bcrypt.hash(password, 10);
 
+    // Création du compte dans la base de données
     const utilisateur = await prisma.compte.create({
       data: {
         username,
@@ -853,8 +904,16 @@ app.post('/api/inscription', async (req, res) => {
       },
     });
 
+    // Création du token pour connecter automatiquement l'utilisateur
+    const token = jwt.sign(
+      { id_compte: utilisateur.idCompte },
+      process.env.JWT_SECRET,
+      { expiresIn: '7d' }
+    );
+
     return res.status(201).json({
       message: 'Compte créé avec succès.',
+      token,
       utilisateur: {
         id_compte: utilisateur.idCompte,
         username: utilisateur.username,

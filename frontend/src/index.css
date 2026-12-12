@@ -979,3 +979,24 @@ label {
   background-color: rgba(248, 113, 113, 0.18) !important;
   color: #fca5a5 !important;
 }
+
+
+.password-container {
+  position: relative;
+}
+
+.password-container input {
+  padding-right: 40px;
+}
+
+.password-toggle {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  color: inherit;
+  z-index: 1;
+}

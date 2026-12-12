@@ -1,11 +1,16 @@
 import { Link } from 'react-router-dom';
 import { useNavigate } from 'react-router-dom';
 import { useLangue } from '../i18n/useLangue';
-
+import { useState } from 'react';
+import { Eye, EyeOff } from 'lucide-react';
 
 export default function Inscription() {
       const navigate = useNavigate();
       const { t } = useLangue();
+      const [voirMdp, setVoirMdp] = useState(false);
+      const [voirConfirmation, setVoirConfirmation] = useState(false);
+      
+
   return (
     <div className="w3-container w3-padding-64">
       
@@ -25,6 +30,24 @@ export default function Inscription() {
             const pseudo = e.target.pseudo.value;
             const password = e.target.password.value;
             const confirmation = e.target.confirmation.value;
+            // Vérif du nom user
+            const regexUsername = /^(?=.{3,16}$)[A-Za-z][A-Za-z0-9.]*[A-Za-z0-9]$/;
+            if (!regexUsername.test(username)) {
+              alert("Le nom d'utilisateur doit contenir entre 3 et 16 caractères, commencer par une lettre et finir par une lettre ou un chiffre.");
+              return;
+            }
+            // Vérif pseudo
+            const regexPseudo = /^[^\s]{3,16}$/;
+            if (!regexPseudo.test(pseudo)) {
+              alert("Le nom d'affichage doit contenir entre 3 et 16 caractères, sans espace.");
+              return;
+            }
+            // Vérification mpd
+            const regexPassword = /^(?=.*[A-Z])(?=.*[a-z])(?=.*[0-9])(?=.*[&*<>%_.-])[A-Za-z0-9&*<>%_.-]{8,32}$/;
+            if (!regexPassword.test(password)) {
+              alert("Le mot de passe doit contenir entre 8 et 32 caractères, avec une majuscule, une minuscule, un chiffre et un symbole autorisé (& - * . < > % _).");
+              return;
+            }
             if (password !== confirmation) {
               alert(t('inscription.mdpDifferent'));
             return; 
@@ -41,26 +64,47 @@ export default function Inscription() {
             const data = await response.json();
             
             if (!response.ok) {
-                alert(data.erreur);
+              alert(data.erreur);
             } else {
-                navigate('/inscription-reussie');
-            }
-        }}>      
+              localStorage.setItem('token', data.token);
+              localStorage.setItem('utilisateur', JSON.stringify(data.utilisateur));
+
+              window.dispatchEvent(new Event('connexion'));
+
+              navigate('/');
+              }
+            }}>      
                 <label>{t('inscription.nomUtilisateur')}</label>
-                <input className="w3-input w3-margin-bottom" type="text" id="username" name="username" placeholder={t('inscription.nomUtilisateurPlaceholder')} required />
+                <input className="w3-input w3-margin-bottom" type="text" id="username" minLength={3} maxLength={16} name="username" placeholder={t('inscription.nomUtilisateurPlaceholder')} required />
                 
                 <label>{t('inscription.pseudo')}</label>
-                <input className="w3-input w3-margin-bottom" type="text" id="pseudo" name="pseudo" placeholder={t('inscription.pseudo')} required />
+                <input className="w3-input w3-margin-bottom" type="text" id="pseudo" minLength={3} maxLength={16} name="pseudo" placeholder={t('inscription.pseudo')} required />
                 
-                <label>{t('inscription.motDePasse')}</label>
-                <input className="w3-input w3-margin-bottom" type="password" id="password" name="password" placeholder="••••••••" minLength={8} maxLength={32} required/>
-                           
+               <label>{t('inscription.motDePasse')}</label>
+                <div className="password-container">
+                  <input
+                    className="w3-input w3-margin-bottom" type={voirMdp ? "text" : "password"} id="password" name="password" placeholder="••••••••" minLength={8} maxLength={32} required
+                  />
+                  <button
+                    type="button" className="password-toggle" onClick={() => setVoirMdp(!voirMdp)}
+                  >
+                  {voirMdp ? <Eye size={20} /> : <EyeOff size={20} />}                  
+                  </button>
+                </div>
+
                 <label>{t('inscription.confirmation')}</label>
-                <input className="w3-input w3-margin-bottom" type="password" id="confirmation" name="confirmation" placeholder="••••••••" minLength={8} maxLength={32} required/>
+                <div className="password-container">
+                  <input
+                    className="w3-input w3-margin-bottom" type={voirConfirmation ? "text" : "password"} id="confirmation" name="confirmation" placeholder="••••••••" minLength={8} maxLength={32} required
+                  />
+                  <button type="button" className="password-toggle" onClick={() => setVoirConfirmation(!voirConfirmation)}
+                  >
+                    {voirConfirmation ? <Eye size={20} /> : <EyeOff size={20} />}                  
+                    </button>
+                </div>
 
                 <button
-                  type="submit"
-                  className="w3-button w3-block w3-round w3-margin-top btn-blaze"
+                  type="submit" className="w3-button w3-block w3-round w3-margin-top btn-blaze"
                 >
                 {t('inscription.sInscrire')}
                 </button>

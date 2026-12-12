@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { creerSalon } from '../services/salons';
+import { obtenirSessionId } from '../services/session';
 import RejoindreSalon from '../components/RejoindreSalon';
 import { useLangue } from '../i18n/useLangue';
 
@@ -54,7 +55,7 @@ export default function Home() {
     setChargement(true);
 
     try {
-      const data = await creerSalon(nomNettoye, slots);
+      const data = await creerSalon(nomNettoye, slots, obtenirSessionId());
       setSalonCree(data.salon);
       setNom('');
     } catch (err) {

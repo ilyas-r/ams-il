@@ -6,9 +6,11 @@ import { traduire } from '../i18n/traductions';
 export default function ModifierProfil() {
   const { t } = useLangue();
   const [username, setUsername] = useState('');
+  const [ancienUsername, setAncienUsername] = useState('');
   const [pseudo, setPseudo] = useState('');
-  const [idCompte, setIdCompte] = useState('');
+  const [ancienPseudo, setAncienPseudo] = useState('');
   const [password, setPassword] = useState('');
+  const [confirmation, setConfirmation] = useState('');
   const [erreur, setErreur] = useState('');
   const [message, setMessage] = useState('');
   const [profilSupprime, setProfilSupprime] = useState(false);
@@ -16,7 +18,30 @@ export default function ModifierProfil() {
   useEffect(() => {
     async function recupererProfil() {
       const token = localStorage.getItem('token');
-
+      // Vérif nom user
+      const regexUsername = /^(?=.{3,16}$)[A-Za-z][A-Za-z0-9.]*[A-Za-z0-9]$/;
+      if (username !== ancienUsername && !regexUsername.test(username)) {
+        setErreur("Nom d'utilisateur invalide.");
+        return;
+      }
+      // Verif pseudo
+      const regexPseudo = /^[^\s]{3,16}$/;
+      if (pseudo !== ancienPseudo && !regexPseudo.test(pseudo)) {
+        setErreur("Nom d'affichage invalide.");
+        return;
+      }
+      // Vérification mdp si modifié
+      const regexPassword = /^(?=.*[A-Z])(?=.*[a-z])(?=.*[0-9])(?=.*[&*<>%_.-])[A-Za-z0-9&*<>%_.-]{8,32}$/;
+      if (password || confirmation) {
+        if (!regexPassword.test(password)) {
+          setErreur("Le mot de passe doit contenir une majuscule, une minuscule, un chiffre et un symbole autorisé.");
+          return;
+        }
+        if (password !== confirmation) {
+          setErreur("Les mots de passe sont différents.");
+          return;
+        }
+      }
       try {
         const response = await fetch('/api/profil', {
           headers: {
@@ -33,7 +58,8 @@ export default function ModifierProfil() {
 
         setUsername(data.username);
         setPseudo(data.pseudo);
-        setIdCompte(data.id_compte);
+        setAncienUsername(data.username);
+        setAncienPseudo(data.pseudo);
 
       } catch {
         setErreur(traduire('common.erreurServeur'));
@@ -75,8 +101,10 @@ export default function ModifierProfil() {
       localStorage.setItem('utilisateur', JSON.stringify(data.utilisateur));
       window.dispatchEvent(new Event('connexion'));
       setPassword('');
+      setConfirmation('');
       setMessage(data.message);
-
+      setAncienUsername(data.utilisateur.username);
+      setAncienPseudo(data.utilisateur.pseudo);
     } catch {
       setErreur(t('common.erreurServeur'));
     }
@@ -147,6 +175,7 @@ export default function ModifierProfil() {
             <input
               className="w3-input w3-margin-bottom"
               type="text"
+              minLength={3}
               maxLength={16}
               value={username}
               onChange={(e) => setUsername(e.target.value)}
@@ -157,6 +186,7 @@ export default function ModifierProfil() {
             <input
               className="w3-input w3-margin-bottom"
               type="text"
+              minLength={3}
               maxLength={16}
               value={pseudo}
               onChange={(e) => setPseudo(e.target.value)}
@@ -174,6 +204,18 @@ export default function ModifierProfil() {
               placeholder={t('profil.mdpPlaceholder')}
             />
 
+            <label>Confirmer le nouveau mot de passe</label>
+            <input
+              className="w3-input w3-margin-bottom"
+              type="password"
+              id="confirmation"
+              name="confirmation"
+              minLength={8}
+              maxLength={32}
+              value={confirmation}
+              onChange={(e) => setConfirmation(e.target.value)}
+              placeholder="Confirmer le mot de passe"
+            />
             {erreur && (
               <p className="w3-text-red">{erreur}</p>
             )}

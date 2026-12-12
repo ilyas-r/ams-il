@@ -3,7 +3,6 @@ import {
   listerMembres,
   expulserMembre,
   bannirMembre,
-  debannirMembre,
 } from '../services/salons';
 import { obtenirSessionId } from '../services/session';
 import { socket } from '../services/socket';
@@ -120,22 +119,6 @@ export default function PanneauMembres({ code, actifSocket = false }) {
     }
   }
 
-  async function leverBannissement(bannissement) {
-    if (!window.confirm(t('membres.confirmDebannir', { pseudo: bannissement.pseudo }))) return;
-
-    setActionEnCours(`b-${bannissement.id_bannissement}`);
-    setErreur('');
-
-    try {
-      await debannirMembre(code, bannissement.id_bannissement);
-      await charger();
-    } catch (err) {
-      setErreur(err.message);
-    } finally {
-      setActionEnCours(null);
-    }
-  }
-
   if (chargement) {
     return <p className="salon-vide">{t('membres.chargement')}</p>;
   }
@@ -213,17 +196,7 @@ export default function PanneauMembres({ code, actifSocket = false }) {
               <li key={bannissement.id_bannissement} className="moderation-item">
                 <div className="moderation-identite">
                   <b>{bannissement.pseudo}</b>
-                </div>
-
-                <div className="moderation-actions">
-                  <button
-                    type="button"
-                    className="w3-button w3-round w3-small moderation-btn"
-                    onClick={() => leverBannissement(bannissement)}
-                    disabled={actionEnCours === `b-${bannissement.id_bannissement}`}
-                  >
-                    {t('membres.debannir')}
-                  </button>
+                  <span className="moderation-tag">{t('membres.definitif')}</span>
                 </div>
               </li>
             ))}

@@ -2,11 +2,13 @@ import { Link } from 'react-router-dom';
 import { useNavigate } from 'react-router-dom';
 import { useState } from 'react';
 import { useLangue } from '../i18n/useLangue';
+import { Eye, EyeOff } from 'lucide-react';
 
 export default function Login() {
   const navigate = useNavigate();
   const { t } = useLangue();
   const [erreur, setErreur] = useState('');
+  const [voirMdp, setVoirMdp] = useState(false);
 
   async function connecter(e) {
     e.preventDefault();
@@ -68,13 +70,24 @@ export default function Login() {
             />
 
             <label>{t('login.motDePasse')}</label>
-            <input
-              className="w3-input w3-margin-bottom"
-              type="password"
-              name="password"
-              placeholder="••••••••"
-              required
-            />
+            <div className="password-container">
+              <input
+                className="w3-input w3-margin-bottom"
+                type={voirMdp ? "text" : "password"}
+                name="password"
+                placeholder="••••••••"
+                required
+              />
+
+              <button
+                type="button"
+                className="password-toggle"
+                onClick={() => setVoirMdp(!voirMdp)}
+                aria-label={voirMdp ? "Masquer le mot de passe" : "Afficher le mot de passe"}
+              >
+                {voirMdp ? <Eye size={20} /> : <EyeOff size={20} />}
+              </button>
+            </div>
 
             {erreur && (
               <p className="w3-text-red">{erreur}</p>
