@@ -7,6 +7,7 @@ export default function ModifierProfil() {
   const { t } = useLangue();
   const [username, setUsername] = useState('');
   const [pseudo, setPseudo] = useState('');
+  const [idCompte, setIdCompte] = useState('');
   const [password, setPassword] = useState('');
   const [erreur, setErreur] = useState('');
   const [message, setMessage] = useState('');
@@ -32,6 +33,7 @@ export default function ModifierProfil() {
 
         setUsername(data.username);
         setPseudo(data.pseudo);
+        setIdCompte(data.id_compte);
 
       } catch {
         setErreur(traduire('common.erreurServeur'));
@@ -186,6 +188,12 @@ export default function ModifierProfil() {
             >
               {t('profil.enregistrer')}
             </button>
+            <a
+              href={`mailto:support@ceri-justwatch.fr?subject=${encodeURIComponent(`Demande de mes données compte #${idCompte}`)}`}
+              className="w3-button w3-block w3-round w3-margin-top btn-blaze"
+            >
+              {t('profil.demanderDonnees')}
+            </a>
             <button
               type="button"
               onClick={supprimerProfil}

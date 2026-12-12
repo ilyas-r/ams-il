@@ -195,6 +195,7 @@ export const traductions = {
     'profil.nouveauMdp': 'Nouveau mot de passe (facultatif)',
     'profil.mdpPlaceholder': "Laisser vide pour conserver l'ancien",
     'profil.enregistrer': 'Enregistrer les modifications',
+    'profil.demanderDonnees': 'Demander mes données',
     'profil.supprimer': 'Supprimer mon compte',
     'profil.confirmSuppression': 'Attention ! Voulez-vous vraiment supprimer définitivement votre compte ?',
 
@@ -401,6 +402,7 @@ export const traductions = {
     'profil.nouveauMdp': 'New password (optional)',
     'profil.mdpPlaceholder': 'Leave blank to keep the current one',
     'profil.enregistrer': 'Save changes',
+    'profil.demanderDonnees': 'Request my data',
     'profil.supprimer': 'Delete my account',
     'profil.confirmSuppression': 'Warning! Do you really want to permanently delete your account?',
 
