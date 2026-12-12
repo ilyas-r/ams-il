@@ -5,7 +5,7 @@ import http from 'node:http';
 import { Server } from 'socket.io';
 import { initVideoSync } from './sockets/videoSync.js';
 import { initChat } from './sockets/chat.js';
-import { initPresence, listerSessionsEnLigne, deconnecterMembre } from './sockets/presence.js';
+import { initPresence, listerSessionsEnLigne, deconnecterMembre, fermerSalonEnLigne } from './sockets/presence.js';
 import bcrypt from 'bcryptjs';
 import cors from 'cors';
 import jwt from 'jsonwebtoken';
@@ -782,6 +782,28 @@ app.patch('/api/salons/:code/statut', verifierToken, async (req, res) => {
     return res.status(500).json({
       erreur: 'Impossible de modifier le statut du salon.'
     });
+  }
+});
+
+// le createur supprime le salon
+app.delete('/api/salons/:code', verifierToken, async (req, res) => {
+  try {
+    const salon = await chargerSalonCreateur(req, res);
+    if(!salon) return;
+
+    // deconnecter tout le monde
+    await fermerSalonEnLigne(io, salon.code);
+
+    // suppression en cascade sur le salon
+    await prisma.salon.delete({ where: { idSalon: salon.idSalon }});
+
+    return res.json({ message: 'Salon supprimé avec succées'});
+  } catch (err) {
+    if (err.code === 'P2025') {
+      return res.status(404).json({ erreur: "Ce salon existe pas/plus"});
+    }
+    console.error('[Suppression Salon]', err.message);
+    return res.status(500).json({ erruer: 'Impossible de supprimer le salon'});
   }
 });
 

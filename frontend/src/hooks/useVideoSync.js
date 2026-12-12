@@ -69,6 +69,11 @@ export function useVideoSync(roomId) {
       socket.disconnect();
     }
 
+    function onSupprime() {
+      setExclusion('supprime');
+      socket.disconnect();
+    }
+
     socket.on('connect', onConnect);
     socket.on('disconnect', onDisconnect);
     socket.on('video:state', onVideoState);
@@ -79,6 +84,7 @@ export function useVideoSync(roomId) {
     socket.on('salon:refuse', onRefuse);
     socket.on('salon:expulse', onExpulse);
     socket.on('salon:banni', onBanni);
+    socket.on('salon:supprime', onSupprime);
 
     socket.connect();
 
@@ -99,6 +105,7 @@ export function useVideoSync(roomId) {
       socket.off('salon:refuse', onRefuse);
       socket.off('salon:expulse', onExpulse);
       socket.off('salon:banni', onBanni);
+      socket.off('salon:supprime', onSupprime);
       socket.disconnect();
     };
   }, [roomId]);
