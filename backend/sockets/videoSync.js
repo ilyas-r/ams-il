@@ -1,3 +1,5 @@
+import { rejoindreSalon } from './presence.js';
+
 // On stocke l'état de chaque salon en mémoire : { [idSalon]: { videoId, isPlaying, currentTime, updatedAt } }
 const salons = {};
 
@@ -88,11 +90,22 @@ function nettoyerSalonSiVide(io, roomId) {
 export function initVideoSync(io) {
   io.on('connection', (socket) => {
     // Un utilisateur rejoint un salon
-    socket.on('room:join', (roomId) => {
-      if (typeof roomId !== 'string' || roomId.trim() === '') return;
+    socket.on('room:join', async (data) => {
+      const donnees = typeof data === 'string'
+        ? { roomId: data }
+        : (data || {});
 
-      const idSalon = roomId.trim();
-      socket.join(idSalon);
+      const acces = await rejoindreSalon(io, socket, donnees);
+
+      if (!acces.ok) {
+        socket.emit('salon:refuse', {
+          raison: acces.raison,
+          message: acces.erreur,
+        });
+        return;
+      }
+
+      const idSalon = acces.code;
       socket.data.roomId = idSalon;
 
       // envoie l'état de la vidéo a la personne qui viens de rejoindre le salon 

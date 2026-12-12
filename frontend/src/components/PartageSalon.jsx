@@ -1,9 +1,9 @@
 import { useState } from 'react';
 
-export default function PartageSalon() {
+export default function PartageSalon({ roomId }) {
     const [copie, setCopie] = useState(false);
 
-    const lienSalon = window.location.href;
+    const lienSalon = `${window.location.origin}/salon/${roomId}`;
     const textePartage = `Rejoins moi sur JW`;
 
     const lienFacebook = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(lienSalon)}`;

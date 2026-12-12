@@ -23,7 +23,7 @@ const schemaCible = url.searchParams.get('schema');
 
 if (!schemaCible || schemaCible == 'public') {
   console.error(
-    'Schéma Prisma invalide : les tables doivent être dans le schéma uapv2503772, jamais dans public.'
+    'Schéma Prisma invalide : les tables doivent être dans le schéma uapvXXXXXXX'
   );
   process.exit(1);
 }

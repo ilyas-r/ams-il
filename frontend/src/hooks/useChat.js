@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { obtenirSessionId } from '../services/session';
 
 const LONGUEUR_MAX_MESSAGE = 500;
 const DELAI_ANTISPAM_MS = 3000;
@@ -6,12 +7,15 @@ const DELAI_ANTISPAM_MS = 3000;
 function recupererPseudoLocal() {
   try {
     const brut = localStorage.getItem('utilisateur');
-    if (!brut) return null;
-    const utilisateur = JSON.parse(brut);
-    return utilisateur && utilisateur.pseudo ? utilisateur.pseudo : null;
+    if (brut) {
+      const utilisateur = JSON.parse(brut);
+      if (utilisateur && utilisateur.pseudo) return utilisateur.pseudo;
+    }
   } catch {
-    return null;
+    // On retombe sur le pseudo d'invité ci-dessous.
   }
+
+  return localStorage.getItem('pseudoInvite');
 }
 
 export function useChat(socket, roomId) {
@@ -21,9 +25,10 @@ export function useChat(socket, roomId) {
   const dernierEnvoiRef = useRef(0);
 
   useEffect(() => {
+    const sessionId = obtenirSessionId();
+
     function rejoindreChat() {
-      const pseudo = recupererPseudoLocal();
-      socket.emit('chat:join', { roomId, pseudo });
+      socket.emit('chat:join', { roomId, sessionId });
     }
 
     function onHistory(listeMessages) {

@@ -421,44 +421,6 @@ label {
   margin-bottom: 0;
 }
 
-/* MEMBRES DU SALON */
-.jw-membres-box {
-  padding-top: 8px;
-  border-top: 1px solid var(--border);
-}
-
-.jw-membres-title {
-  margin: 0 0 8px;
-  font-size: 22px;
-}
-
-.jw-membres-list {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.jw-membre-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 4px 10px;
-  border-radius: 999px;
-  background-color: rgba(255, 255, 255, 0.06);
-  border: 1px solid var(--border);
-  font-size: 14px;
-}
-
-.jw-badge-chef {
-  background: linear-gradient(135deg, var(--blaze-yellow) 0%, var(--blaze-orange) 100%);
-  color: #121212;
-  font-size: 11px;
-  font-weight: bold;
-  padding: 2px 6px;
-  border-radius: 4px;
-  text-transform: uppercase;
-}
-
 /* Message automatique dans le chat (arrivée / départ d'un membre) */
 .jw-chat-system {
   color: var(--text-muted);
@@ -526,4 +488,273 @@ label {
   align-items: center;
   flex-wrap: wrap;
   gap: 12px;
+}
+
+/* SALONS */
+.salon-page {
+  max-width: 900px;
+  margin: auto;
+}
+
+.salon-info {
+  color: var(--text-muted);
+  font-size: 14px;
+  margin: 0 0 12px;
+}
+
+.salon-info a {
+  color: var(--blaze-yellow);
+}
+
+.salon-erreur {
+  color: #f87171;
+  font-size: 14px;
+  margin: 0 0 12px;
+}
+
+.salon-succes {
+  background-color: rgba(74, 222, 128, 0.08);
+  border: 1px solid rgba(74, 222, 128, 0.35);
+}
+
+.salon-succes-titre {
+  margin: 0;
+  color: var(--text-main);
+}
+
+.salon-code-label {
+  color: var(--text-muted);
+  font-size: 13px;
+  margin: 12px 0 4px;
+}
+
+.salon-code {
+  font-family: var(--pixel-font);
+  font-size: 36px;
+  letter-spacing: 6px;
+  color: var(--blaze-yellow);
+  margin: 0 0 12px;
+}
+
+.salon-code-petit {
+  font-family: var(--pixel-font);
+  letter-spacing: 2px;
+  color: var(--blaze-yellow);
+}
+
+.salon-lien-row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.salon-lien-input {
+  flex: 1;
+  min-width: 200px;
+}
+
+.salon-lien-voir {
+  background-color: transparent;
+  border: 1px solid var(--border);
+  color: var(--text-main);
+}
+
+.salon-lien-voir:hover {
+  border-color: var(--blaze-yellow);
+  color: var(--blaze-yellow);
+}
+
+.salon-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 16px;
+}
+
+.salon-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.salon-card-entete {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.salon-card-titre {
+  margin: 0;
+  font-size: 26px;
+  word-break: break-word;
+}
+
+.salon-card-meta {
+  color: var(--text-muted);
+  font-size: 14px;
+  margin: 0;
+}
+
+.salon-badge {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: bold;
+  padding: 3px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  white-space: nowrap;
+}
+
+.salon-badge-ouvert {
+  color: #4ade80;
+  border-color: rgba(74, 222, 128, 0.4);
+  background-color: rgba(74, 222, 128, 0.1);
+}
+
+.salon-badge-ferme {
+  color: #f87171;
+  border-color: rgba(248, 113, 113, 0.4);
+  background-color: rgba(248, 113, 113, 0.1);
+}
+
+.salon-vide {
+  color: var(--text-muted);
+}
+
+.salon-statut-zone {
+  margin: 4px 0 8px;
+}
+
+.salon-statut-aide {
+  color: var(--text-muted);
+  font-size: 13px;
+  margin: 6px 0 0;
+}
+
+.salon-rejoindre {
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+}
+
+.salon-rejoindre h3 {
+  margin: 0 0 8px;
+  font-size: 20px;
+}
+
+/* MODÉRATION */
+.moderation {
+  text-align: left;
+}
+
+.moderation-bloc {
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+}
+
+.moderation-titre {
+  font-size: 20px;
+  margin: 0 0 10px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.moderation-titre-bannis {
+  margin-top: 22px;
+}
+
+.moderation-aide {
+  color: var(--text-muted);
+  font-size: 13px;
+  margin: -4px 0 12px;
+}
+
+.moderation-compte {
+  font-size: 13px;
+  color: var(--text-muted);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 1px 9px;
+}
+
+.moderation-liste {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.moderation-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 8px 12px;
+}
+
+.moderation-identite {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.moderation-point {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background-color: #6b7280;
+  flex: none;
+}
+
+.moderation-point-on {
+  background-color: #4ade80;
+  box-shadow: 0 0 6px rgba(74, 222, 128, 0.7);
+}
+
+.moderation-tag {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--text-muted);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 1px 7px;
+}
+
+.moderation-actions {
+  display: flex;
+  gap: 6px;
+}
+
+.moderation-btn,
+.moderation-btn-danger {
+  font-size: 12px;
+  padding: 4px 10px;
+  border: 1px solid var(--border);
+  background-color: transparent;
+  color: var(--text-main);
+}
+
+.moderation-btn:hover {
+  border-color: var(--blaze-yellow);
+  color: var(--blaze-yellow);
+}
+
+.moderation-btn-danger {
+  color: #f87171;
+  border-color: rgba(248, 113, 113, 0.45);
+}
+
+.moderation-btn-danger:hover {
+  background-color: rgba(248, 113, 113, 0.12);
+  color: #fca5a5;
 }
