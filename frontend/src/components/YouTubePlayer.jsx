@@ -81,8 +81,13 @@ export default function YouTubePlayer({ socket, etatVideo }) {
             }
           },
           onStateChange: (event) => {
-            // Si le changement vient d'une synchro reçue du serveur, on ne renvoie rien
-            if (ignoreSynchroRef.current) return;
+            const estFin = event.data === window.YT.PlayerState.ENDED;
+
+            // Si le changement vient d'une synchro reçue du serveur, on ne
+            // renvoie rien. La fin de vidéo est l'exception : elle peut arriver
+            // pendant la courte fenêtre d'ignorance et doit toujours être
+            // signalée pour déclencher la vidéo suivante.
+            if (ignoreSynchroRef.current && !estFin) return;
 
             const tempsActuel = lecteur.getCurrentTime();
 
@@ -90,6 +95,11 @@ export default function YouTubePlayer({ socket, etatVideo }) {
               socket.emit('video:play', { currentTime: tempsActuel });
             } else if (event.data === window.YT.PlayerState.PAUSED) {
               socket.emit('video:pause', { currentTime: tempsActuel });
+            } else if (estFin) {
+              const videoId = videoActuelleRef.current;
+              if (videoId) {
+                socket.emit('video:ended', { videoId });
+              }
             }
           },
         },
@@ -115,7 +125,17 @@ export default function YouTubePlayer({ socket, etatVideo }) {
     etatVideoRef.current = etatVideo;
 
     const lecteur = lecteurRef.current;
-    if (!lecteur || !lecteurPretRef.current || !etatVideo || !etatVideo.videoId) return;
+    if (!lecteur || !lecteurPretRef.current) return;
+
+    // Liste vide ou lecture arrêtée : on stoppe le lecteur.
+    if (!etatVideo || !etatVideo.videoId) {
+      if (videoActuelleRef.current) {
+        videoActuelleRef.current = null;
+        bloquerEnvoiTemporairement();
+        lecteur.stopVideo();
+      }
+      return;
+    }
 
     bloquerEnvoiTemporairement();
 

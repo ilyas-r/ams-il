@@ -87,7 +87,7 @@ export const traductions = {
     'support.q3': 'Pourquoi me créer un compte ?',
     'support.a3': "Vous pouvez rejoindre un salon en tant qu'invité sans inscription. Créer un compte vous permet en plus de créer vos propres salons, de retrouver vos salons dans « Mes salons », de conserver votre pseudo et de modérer les participants.",
     'support.q4': 'De quelles sources doivent provenir les vidéos ?',
-    'support.a4': "JustWatch fonctionne uniquement avec les vidéos YouTube (liens youtube.com et youtu.be). Collez le lien dans la barre située au-dessus du lecteur puis cliquez sur « Charger ».",
+    'support.a4': "JustWatch fonctionne uniquement avec les vidéos YouTube (liens youtube.com et youtu.be). Le créateur du salon ajoute les vidéos à la liste de lecture, puis elles s'enchaînent automatiquement.",
     'support.q5': 'Comment fonctionnent la synchronisation et les raccourcis clavier ?',
     'support.a5': "La lecture, la pause et le changement de position sont synchronisés en temps réel pour tout le salon, avec un rattrapage automatique si un décalage de plus de 2 secondes apparaît. Vous pouvez utiliser les raccourcis clavier partagés : Espace (lecture / pause), Flèche gauche (-5 secondes) et Flèche droite (+5 secondes).",
     'support.q6': 'Comment fonctionne le chat du salon ?',
@@ -115,6 +115,19 @@ export const traductions = {
     'video.erreurChargement': 'Erreur lors du chargement de la vidéo.',
     'video.erreurEntrer': "Impossible d'entrer dans ce salon.",
     'video.lienInvalide': 'Lien YouTube invalide. Seules les vidéos YouTube sont acceptées.',
+
+    // Liste de lecture
+    'playlist.titre': 'LISTE DE LECTURE',
+    'playlist.vide': 'La liste de lecture est vide.',
+    'playlist.ajouter': 'Ajouter à la liste',
+    'playlist.enLecture': 'En lecture',
+    'playlist.monter': 'Monter',
+    'playlist.descendre': 'Descendre',
+    'playlist.retirer': 'Retirer',
+    'playlist.seulCreateur':
+      'Seul le créateur du salon peut gérer la liste de lecture.',
+    'playlist.erreurAction': 'Impossible de modifier la liste de lecture.',
+    'playlist.confirmRetirer': 'Retirer cette vidéo de la liste de lecture ?',
 
     // Chat
     'chat.titre': 'CHAT',
@@ -281,7 +294,7 @@ export const traductions = {
     'support.q3': 'Why create an account?',
     'support.a3': 'You can join a room as a guest without signing up. Creating an account also lets you create your own rooms, find them in "My rooms", keep your nickname and moderate participants.',
     'support.q4': 'Which sources must the videos come from?',
-    'support.a4': 'JustWatch only works with YouTube videos (youtube.com and youtu.be links). Paste the link into the bar above the player and click "Load".',
+    'support.a4': 'JustWatch only works with YouTube videos (youtube.com and youtu.be links). The room owner adds videos to the playlist, and they then play automatically one after another.',
     'support.q5': 'How do synchronization and keyboard shortcuts work?',
     'support.a5': 'Playback, pause and seeking are synchronized in real time for the whole room, with automatic catch-up if a delay of more than 2 seconds occurs. You can use the shared keyboard shortcuts: Space (play / pause), Left arrow (-5 seconds) and Right arrow (+5 seconds).',
     'support.q6': 'How does the room chat work?',
@@ -309,6 +322,19 @@ export const traductions = {
     'video.erreurChargement': 'Error while loading the video.',
     'video.erreurEntrer': 'Unable to enter this room.',
     'video.lienInvalide': 'Invalid YouTube link. Only YouTube videos are accepted.',
+
+    // Playlist
+    'playlist.titre': 'PLAYLIST',
+    'playlist.vide': 'The playlist is empty.',
+    'playlist.ajouter': 'Add to playlist',
+    'playlist.enLecture': 'Now playing',
+    'playlist.monter': 'Move up',
+    'playlist.descendre': 'Move down',
+    'playlist.retirer': 'Remove',
+    'playlist.seulCreateur':
+      'Only the room owner can manage the playlist.',
+    'playlist.erreurAction': 'Unable to modify the playlist.',
+    'playlist.confirmRetirer': 'Remove this video from the playlist?',
 
     // Chat
     'chat.titre': 'CHAT',
