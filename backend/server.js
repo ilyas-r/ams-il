@@ -980,7 +980,7 @@ app.post('/api/inscription', async (req, res) => {
     const token = jwt.sign(
       { id_compte: utilisateur.idCompte },
       process.env.JWT_SECRET,
-      { expiresIn: '7d' }
+      { expiresIn: '12h' }
     );
 
     return res.status(201).json({
